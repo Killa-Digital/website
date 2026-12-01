@@ -118,11 +118,6 @@ const CSS = `
     }
 
     @media (max-width: 1023px) {
-        /* Lock only the document hosting the showcase. */
-        html:has(.k-showcase), body:has(.k-showcase) {
-            overflow: hidden;
-            overscroll-behavior: none;
-        }
 
         .k-showcase {
             position: fixed;

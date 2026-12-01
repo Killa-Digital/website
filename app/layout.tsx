@@ -7,8 +7,6 @@ import {
     Plus_Jakarta_Sans,
 } from "next/font/google";
 
-import { WhatsAppButton } from "@/app/components/ui/WhatsAppButton";
-
 const spaceGrotesk = Space_Grotesk({
     subsets: ["latin"],
     variable: "--font-space",
@@ -38,12 +36,11 @@ export default function RootLayout({
             className={`
                     ${spaceGrotesk.variable}
                     ${plusJakarta.variable}
+                    min-h-dvh
                     antialiased
                 `}
         >
         {children}
-
-        <WhatsAppButton />
         </body>
         </html>
     );
