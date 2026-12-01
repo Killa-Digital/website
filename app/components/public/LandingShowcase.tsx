@@ -118,8 +118,55 @@ const CSS = `
     }
 
     @media (max-width: 1023px) {
+        /* Lock only the document hosting the showcase. */
+        html:has(.k-showcase), body:has(.k-showcase) {
+            overflow: hidden;
+            overscroll-behavior: none;
+        }
+
+        .k-showcase {
+            position: fixed;
+            inset: 0;
+            height: 100dvh;
+            overflow: hidden;
+            overscroll-behavior: none;
+        }
+
+        .k-track {
+            position: absolute;
+            top: 88px;
+            bottom: calc(108px + env(safe-area-inset-bottom, 0px));
+            height: auto;
+            will-change: auto;
+            transition-duration: 360ms;
+        }
+
+        .k-scroll {
+            min-height: 0;
+            overscroll-behavior: contain;
+            touch-action: pan-y pinch-zoom;
+            padding-top: 8px;
+            padding-bottom: 16px;
+        }
+
         .k-morph {
             opacity: .65;
+            transition: none;
+        }
+
+        .k-fx { animation: none !important; }
+        .k-ambient-heavy { display: none; }
+        .k-tile { backdrop-filter: none; -webkit-backdrop-filter: none; }
+        .k-asset { filter: none; }
+
+        .k-item, .k-visual {
+            transform: none;
+            transition: opacity .2s ease;
+        }
+        [data-active="true"] .k-item,
+        [data-active="true"] .k-visual {
+            transform: none;
+            transition-delay: 0s;
         }
     }
 
@@ -130,8 +177,33 @@ const CSS = `
 
         .k-item,
         .k-visual,
+        .k-track,
         .k-morph {
             transition: none !important;
+        }
+    }
+    
+    @keyframes k-swipe-hint {
+        0%, 100% {
+            transform: translateX(0);
+        }
+    
+        25% {
+            transform: translateX(-4px);
+        }
+    
+        75% {
+            transform: translateX(4px);
+        }
+    }
+    
+    .k-swipe-hint {
+        animation: k-swipe-hint 1.5s ease-in-out 3;
+    }
+    
+    @media (prefers-reduced-motion: reduce) {
+        .k-swipe-hint {
+            animation: none;
         }
     }
 `;
@@ -227,7 +299,7 @@ function AmbientDetails() {
         >
             <div
                 className="
-                    absolute -right-[10%] -top-[30%]
+                    k-ambient-heavy absolute -right-[10%] -top-[30%]
                     h-[650px] w-[650px]
                     rounded-full bg-white/[0.07]
                     blur-[120px]
@@ -236,17 +308,17 @@ function AmbientDetails() {
 
             <div
                 className="
-                    absolute -bottom-[40%] -left-[10%]
+                    k-ambient-heavy absolute -bottom-[40%] -left-[10%]
                     h-[650px] w-[650px]
                     rounded-full bg-black/15
                     blur-[130px]
                 "
             />
 
-            <div className="k-noise absolute inset-0"/>
+            <div className="k-ambient-heavy k-noise absolute inset-0"/>
             <div
                 className="
-                    absolute right-0 top-0
+                    k-ambient-heavy absolute right-0 top-0
                     h-full w-[55%]
                     opacity-[0.045]
                 "
@@ -288,6 +360,15 @@ function AmbientDetails() {
     );
 }
 
+// Tailwind widths in Slides.data are percentages of the artwork container.
+function getAssetSizes(asset: VisualAsset, compact: boolean) {
+    const match = asset.className.match(/(?:^|\s)w-\[(\d+(?:\.\d+)?)%\]/);
+    const fraction = match ? Number(match[1]) / 100 : 1;
+    const mobileMax = compact ? 250 : 390;
+    const mobileVw = compact ? 75 : 90;
+    return `(max-width: 640px) min(${Math.ceil(mobileVw * fraction)}vw, ${Math.ceil(mobileMax * fraction)}px), (max-width: 1023px) ${Math.ceil(mobileMax * fraction)}px, (max-width: 1535px) 45vw, 680px`;
+}
+
 function SlideVisual({
                          slide,
                          active,
@@ -306,7 +387,7 @@ function SlideVisual({
             <div
                 aria-hidden="true"
                 className="
-                    absolute inset-[15%]
+                    k-ambient-heavy absolute inset-[15%]
                     rounded-full bg-white/10
                     blur-[65px]
                 "
@@ -372,12 +453,8 @@ function SlideVisual({
                                 alt={asset.alt}
                                 width={asset.width}
                                 height={asset.height}
-                                sizes="
-                                    (max-width: 640px) 90vw,
-                                    (max-width: 1023px) 430px,
-                                    (max-width: 1535px) 45vw,
-                                    680px
-                                "
+                                sizes={getAssetSizes(asset, compact)}
+                                unoptimized={process.env.NODE_ENV === "development"}
                                 priority={
                                     slide.id === "hero" &&
                                     index === 0
@@ -386,11 +463,11 @@ function SlideVisual({
                                     slide.id === "hero" &&
                                     index === 0
                                         ? undefined
-                                        : "eager"
+                                        : "lazy"
                                 }
                                 draggable={false}
                                 className="
-                                    pointer-events-none
+                                    k-asset pointer-events-none
                                     h-auto w-full select-none
                                     object-contain
                                     drop-shadow-[0_25px_35px_rgba(0,0,0,0.18)]
@@ -448,7 +525,7 @@ function ArrowIcon({
 }
 
 
-const primaryButton = "inline-flex items-center justify-center gap-3 rounded-full bg-white px-6 py-3 text-sm font-bold transition hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white";
+const primaryButton = "group inline-flex items-center justify-center gap-3 rounded-full bg-white px-6 py-3 text-sm font-bold transition hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white";
 
 function Heading({ slide, className = "" }: { slide: SlideMeta; className?: string }) {
     const Title = slide.id === "hero" ? "h1" : "h2";
@@ -473,14 +550,12 @@ function Action({ slide, text, href }: { slide: SlideMeta; text?: string; href?:
                                         group-hover:-translate-y-0.5
                                         group-hover:translate-x-0.5
                                         xl:block
-                           
-            }
                                     `}
         />
     </Link>;
 }
 
-const tile = "rounded-2xl border border-white/20 bg-white/10 p-4 backdrop-blur-md";
+const tile = "k-tile rounded-2xl border border-white/20 bg-white/10 p-4 backdrop-blur-md";
 const split = "grid items-center gap-6 lg:grid-cols-2 lg:gap-12";
 
 type LayoutProps = { slide: SlideMeta; active: boolean; shouldLoad: boolean; goTo: (index: number) => void };
@@ -552,7 +627,7 @@ function SlideLayout({ slide, active, shouldLoad, goTo }: LayoutProps) {
             return <div className="space-y-4 text-center">
                 <Heading slide={slide}/>
                 <div className="grid items-center gap-3 lg:grid-cols-[1fr_1.5fr_1fr]">
-                    <div className={`${tile} k-item text-left`} style={stag(1)}><p className="text-xs text-white/85">01 · IDENTIFICA</p><p className="mt-2 text-xl font-semibold">Huella digital</p></div>
+                    <div className={`${tile} k-item text-left`} style={stag(1)}><p className="text-xs text-white/85">01 · IDENTIFICA</p><p className="mt-2 text-xl font-semibold">Reconocimiento facial</p></div>
                     <SlideVisual slide={slide} active={active} shouldLoad={shouldLoad} compact/>
                     <div className={`${tile} k-item text-left`} style={stag(2)}><p className="text-xs text-white/85">02 · REGISTRA</p><p className="mt-2 text-xl font-semibold">Asistencia ✓</p></div>
                 </div>
@@ -642,12 +717,43 @@ function SideNavigation({
     );
 }
 
+function SwipeHint() {
+    return (
+        <div
+            className="
+                pointer-events-none
+                absolute inset-x-0 bottom-[76px] z-30
+                flex items-center justify-center
+                lg:hidden
+            "
+        >
+            <div className="flex items-center gap-2 text-white/85">
+                <svg
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="k-swipe-hint h-5 w-5"
+                >
+                    <path d="M3 12h18" />
+                    <path d="m7 8-4 4 4 4" />
+                    <path d="m17 8 4 4-4 4" />
+                </svg>
+
+                <span className="text-xs font-medium">
+                    Desliza para explorar
+                </span>
+            </div>
+        </div>
+    );
+}
 export function LandingShowcase() {
     const {
         current,
         goTo,
-        next,
-        prev,
         total,
     } = useSlideNavigation(SLIDE_IDS);
 
@@ -656,7 +762,7 @@ export function LandingShowcase() {
     return (
         <div
             className={`
-                relative isolate
+                k-showcase relative isolate
                 h-dvh w-full
                 overflow-hidden
                 text-white
@@ -671,7 +777,7 @@ export function LandingShowcase() {
             <AmbientDetails/>
             <div
                 className="
-                    relative z-10 flex h-full w-full
+                    k-track relative z-10 flex h-full w-full
                     will-change-transform
                     transition-transform duration-700
                     ease-[cubic-bezier(0.22,1,0.36,1)]
@@ -699,7 +805,7 @@ export function LandingShowcase() {
                             className="
                                 k-scroll
                                 relative flex h-full
-                                w-full shrink-0
+                                min-h-0 w-full shrink-0
                                 overflow-x-hidden
                                 overflow-y-auto
                                 px-6 pb-28 pt-24
@@ -730,6 +836,7 @@ export function LandingShowcase() {
                 current={current}
                 goTo={goTo}
             />
+            <SwipeHint />
             <p
                 className="sr-only"
                 aria-live="polite"
