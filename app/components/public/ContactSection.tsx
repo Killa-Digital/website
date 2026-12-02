@@ -1,82 +1,7 @@
-
 "use client";
 
-import {
-    Suspense,
-    useRef,
-    useState,
-    type FormEvent,
-} from "react";
-import { useSearchParams } from "next/navigation";
-
-/* ──────────────────────────────────────
-   SERVICIOS
-────────────────────────────────────── */
-
-const SERVICES = [
-    {
-        id: "web",
-        title: "Desarrollo web",
-        description: "Páginas y landing pages",
-        color: "#4338CA",
-        aliases: [
-            "web",
-            "desarrollo web",
-            "páginas web",
-            "página web",
-        ],
-    },
-    {
-        id: "sistema",
-        title: "Sistemas web",
-        description: "Software a medida",
-        color: "#0369A1",
-        aliases: [
-            "sistema",
-            "sistemas",
-            "sistemas web",
-            "sistema web",
-        ],
-    },
-    {
-        id: "ecommerce",
-        title: "Tiendas online",
-        description: "Comercio electrónico",
-        color: "#C2410C",
-        aliases: [
-            "ecommerce",
-            "e-commerce",
-            "tiendas online",
-            "tienda online",
-        ],
-    },
-    {
-        id: "biometricos",
-        title: "Control de asistencia",
-        description: "Tecnología biométrica",
-        color: "#0F766E",
-        aliases: [
-            "biometricos",
-            "biométricos",
-            "control de asistencia",
-            "asistencia biométrica",
-            "sistema de asistencia",
-        ],
-    },
-    {
-        id: "otro",
-        title: "Tengo otra idea",
-        description: "Encontremos una solución",
-        color: "#64748B",
-        aliases: [
-            "otro",
-            "otra idea",
-            "tengo otra idea",
-        ],
-    },
-] as const;
-
-type ServiceId = (typeof SERVICES)[number]["id"];
+import { Suspense } from "react";
+import { SERVICES, useContactForm, useContactProject, type ServiceId } from "./hooks/useContactForm";
 
 type IconName =
     | ServiceId
@@ -85,16 +10,6 @@ type IconName =
     | "location"
     | "clock"
     | "message";
-
-type SubmitStatus =
-    | "idle"
-    | "loading"
-    | "success"
-    | "error";
-
-/* ──────────────────────────────────────
-   ESTILOS Y ANIMACIONES
-────────────────────────────────────── */
 
 const CSS = `
     @keyframes ct-enter {
@@ -175,10 +90,6 @@ const labelClass = `
     text-sm font-semibold
     text-slate-700
 `;
-
-/* ──────────────────────────────────────
-   ICONOS
-────────────────────────────────────── */
 
 function Icon({
                   name,
@@ -273,10 +184,6 @@ function Icon({
     );
 }
 
-/* ──────────────────────────────────────
-   FONDO AMBIENTAL
-────────────────────────────────────── */
-
 function ContactBackground() {
     return (
         <div
@@ -365,10 +272,6 @@ function ContactBackground() {
     );
 }
 
-/* ──────────────────────────────────────
-   INTRODUCCIÓN
-────────────────────────────────────── */
-
 const STEPS = [
     {
         title: "Escuchamos tu idea",
@@ -439,8 +342,6 @@ function ContactIntro() {
                 valor a tu negocio.
             </p>
 
-            {/* Proceso de contacto */}
-
             <div className="mt-9 space-y-5">
                 {STEPS.map((step, index) => (
                     <div
@@ -478,8 +379,6 @@ function ContactIntro() {
                     </div>
                 ))}
             </div>
-
-            {/* Información adicional */}
 
             <div className="mt-9 grid gap-3 sm:grid-cols-2">
                 <div
@@ -537,10 +436,6 @@ function ContactIntro() {
         </div>
     );
 }
-
-/* ──────────────────────────────────────
-   CONFIRMACIÓN DE ENVÍO
-────────────────────────────────────── */
 
 function SuccessMessage({
                             onReset,
@@ -649,110 +544,13 @@ function SuccessMessage({
     );
 }
 
-/* ──────────────────────────────────────
-   FORMULARIO
-────────────────────────────────────── */
-
 function ContactForm({
                          initialService = "",
                      }: {
     initialService?: ServiceId | "";
 }) {
-    const [selected, setSelected] =
-        useState<ServiceId | "">(initialService);
-
-    const [status, setStatus] =
-        useState<SubmitStatus>("idle");
-
-    const [error, setError] = useState("");
-
-    const submittingRef = useRef(false);
-
-    const loading = status === "loading";
-
-    const handleSubmit = async (
-        event: FormEvent<HTMLFormElement>
-    ) => {
-        event.preventDefault();
-
-        if (submittingRef.current) return;
-
-        const formData = new FormData(event.currentTarget);
-
-        if (!selected) {
-            setError("Selecciona el tipo de proyecto.");
-            setStatus("error");
-            return;
-        }
-
-        const payload = {
-            cliente: String(
-                formData.get("cliente") ?? ""
-            ).trim(),
-
-            correo: String(
-                formData.get("correo") ?? ""
-            ).trim(),
-
-            telefono: String(
-                formData.get("telefono") ?? ""
-            ).trim(),
-
-            tipo: selected,
-
-            detalles: String(
-                formData.get("detalles") ?? ""
-            ).trim(),
-        };
-
-        if (
-            !payload.cliente ||
-            !payload.correo ||
-            !payload.telefono ||
-            !payload.detalles
-        ) {
-            setError(
-                "Completa todos los campos requeridos."
-            );
-            setStatus("error");
-            return;
-        }
-
-        submittingRef.current = true;
-        setStatus("loading");
-        setError("");
-
-        try {
-            const response = await fetch("/api/pedidos", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify(payload),
-            });
-
-            if (!response.ok) {
-                throw new Error("No se pudo enviar la solicitud.");
-            }
-
-            setStatus("success");
-        } catch {
-            setStatus("error");
-
-            setError(
-                "No pudimos enviar tu solicitud. " +
-                "Por favor, inténtalo nuevamente."
-            );
-        } finally {
-            submittingRef.current = false;
-        }
-    };
-
-    const reset = () => {
-        setSelected(initialService);
-        setError("");
-        setStatus("idle");
-    };
+    const { selected, setSelected, status, error, loading, handleSubmit, reset } =
+        useContactForm(initialService);
 
     return (
         <div
@@ -774,8 +572,6 @@ function ContactForm({
                     className="space-y-6"
                     aria-busy={loading}
                 >
-                    {/* Encabezado */}
-
                     <div>
                         <div
                             className="
@@ -811,8 +607,6 @@ function ContactForm({
                             el primer paso juntos.
                         </p>
                     </div>
-
-                    {/* Selección de servicio */}
 
                     <fieldset disabled={loading}>
                         <legend className={labelClass}>
@@ -945,8 +739,6 @@ function ContactForm({
 
                     <div className="h-px bg-slate-100" />
 
-                    {/* Información personal */}
-
                     <fieldset
                         disabled={loading}
                         className="space-y-5"
@@ -1040,8 +832,6 @@ function ContactForm({
                         </div>
                     </fieldset>
 
-                    {/* Errores */}
-
                     {status === "error" && (
                         <div
                             role="alert"
@@ -1056,7 +846,7 @@ function ContactForm({
                         </div>
                     )}
 
-                    {/* Enviar solicitud */}
+
 
                     <div>
                         <button
@@ -1134,34 +924,16 @@ function ContactForm({
     );
 }
 
-/* ──────────────────────────────────────
-   SERVICIO DESDE LA URL
-────────────────────────────────────── */
-
 function ContactFormWithQuery() {
-    const searchParams = useSearchParams();
-
-    const project = (
-        searchParams.get("proyecto") ?? ""
-    )
-        .trim()
-        .toLowerCase();
-
-    const service = SERVICES.find((item) =>
-        item.aliases.some((alias) => alias === project)
-    );
+    const { project, initialService } = useContactProject();
 
     return (
         <ContactForm
             key={project}
-            initialService={service?.id ?? ""}
+            initialService={initialService}
         />
     );
 }
-
-/* ──────────────────────────────────────
-   ESTADO DE CARGA
-────────────────────────────────────── */
 
 function FormSkeleton() {
     return (
@@ -1204,10 +976,6 @@ function FormSkeleton() {
         </div>
     );
 }
-
-/* ──────────────────────────────────────
-   COMPONENTE PRINCIPAL
-────────────────────────────────────── */
 
 export function ContactSection() {
     return (
