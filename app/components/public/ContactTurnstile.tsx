@@ -27,7 +27,10 @@ export function ContactTurnstile({ onVerified, onInvalid, resetKey }: ContactTur
                     siteKey={siteKey}
                     onSuccess={onVerified}
                     onExpire={onInvalid}
-                    onError={onInvalid}
+                    onError={errorCode => {
+                        console.error("[Turnstile]", errorCode);
+                        onInvalid();
+                    }}
                     options={{
                         theme: "light",
                         size: "flexible",

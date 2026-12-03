@@ -2,6 +2,7 @@
 
 import { Suspense } from "react";
 import { SERVICES, useContactForm, useContactProject, type ServiceId } from "./hooks/useContactForm";
+import {ContactTurnstile} from "@/app/components/public/ContactTurnstile";
 
 type IconName =
     | ServiceId
@@ -549,7 +550,7 @@ function ContactForm({
                      }: {
     initialService?: ServiceId | "";
 }) {
-    const { selected, setSelected, status, error, loading, handleSubmit, reset } =
+    const { selected, setSelected, status, error, loading, handleSubmit, reset, setTurnstileToken, turnstileResetKey, turnstileToken } =
         useContactForm(initialService);
 
     return (
@@ -846,12 +847,16 @@ function ContactForm({
                         </div>
                     )}
 
-
+                    <ContactTurnstile
+                        resetKey={turnstileResetKey}
+                        onVerified={setTurnstileToken}
+                        onInvalid={() => setTurnstileToken("")}
+                    />
 
                     <div>
                         <button
                             type="submit"
-                            disabled={loading}
+                            disabled={loading || !turnstileToken}
                             className="
                                 group flex w-full
                                 cursor-pointer items-center
