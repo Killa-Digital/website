@@ -4,6 +4,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 
 const LINKS = [
     { href: "/", label: "Inicio" },
@@ -131,39 +132,8 @@ export function Navbar() {
                     "
                 >
 
-                    <Link
-                        href="/"
-                        aria-label="Killa Digital, inicio"
-                        onClick={() => setOpen(false)}
-                        className="
-                            group inline-flex shrink-0
-                            items-center
-                            text-[25px] font-extrabold
-                            leading-none tracking-[-0.065em]
-                            text-white
-                            transition-opacity
-                            hover:opacity-85
-                            focus-visible:outline-2
-                            focus-visible:outline-offset-4
-                            focus-visible:outline-white
-                            lg:text-[28px]
-                        "
-                    >
-                        killa
-                        <span className="font-light">
-                            digital
-                        </span>
-
-                        <span
-                            aria-hidden="true"
-                            className="
-                                ml-0.5 text-white/80
-                                transition-transform duration-300
-                                group-hover:-translate-y-0.5
-                            "
-                        >
-                            .
-                        </span>
+                    <Link href="/" aria-label="Killa Digital, inicio" onClick={() => setOpen(false)} className="inline-flex shrink-0 items-center transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
+                        <Image src="/brand/logotipo-kd.webp" alt="Killa Digital" width={180} height={38} unoptimized style={{ width: "clamp(130px, 12vw, 180px)", height: "auto", maxHeight: "40px", objectFit: "contain" }} />
                     </Link>
 
                     <nav

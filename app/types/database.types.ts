@@ -14,6 +14,46 @@ export type Database = {
   }
   public: {
     Tables: {
+      actividad_auditoria: {
+        Row: {
+          accion: string
+          administrador_id: string | null
+          administrador_nombre: string | null
+          cambios: NonNullable<Json>
+          campos_modificados: string[]
+          entidad: string
+          entidad_id: string
+          fecha_creacion: string
+          id: number
+          origen: string
+        }
+        ComputedFields: never
+        Insert: {
+          accion: string
+          administrador_id?: string | null
+          administrador_nombre?: string | null
+          cambios?: NonNullable<Json>
+          campos_modificados?: string[]
+          entidad: string
+          entidad_id: string
+          fecha_creacion?: string
+          id?: never
+          origen: string
+        }
+        Update: {
+          accion?: string
+          administrador_id?: string | null
+          administrador_nombre?: string | null
+          cambios?: NonNullable<Json>
+          campos_modificados?: string[]
+          entidad?: string
+          entidad_id?: string
+          fecha_creacion?: string
+          id?: never
+          origen?: string
+        }
+        Relationships: []
+      }
       administradores: {
         Row: {
           activo: boolean
@@ -193,6 +233,16 @@ export type Database = {
         Returns: string
       }
       obtener_dashboard: { Args: Record<PropertyKey, never>; Returns: Json }
+      registrar_solicitud: {
+        Args: {
+          p_cliente: string
+          p_correo: string
+          p_detalles: string
+          p_telefono: string
+          p_tipo: string
+        }
+        Returns: string
+      }
     }
     Enums: {
       estado_cliente: "prospecto" | "activo" | "inactivo"

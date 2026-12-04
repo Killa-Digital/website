@@ -60,3 +60,51 @@ export function checkContactIp(ip: string) {
 export function checkContactEmail(email: string) {
     return checkLimit(contactEmailLimiter, email.trim().toLowerCase());
 }
+
+const loginIpLimiter = new Ratelimit({
+    redis,
+    limiter: Ratelimit.slidingWindow(10, "15 m"),
+    prefix: `${namespace}:auth:login:ip`,
+    analytics: false,
+    timeout: 3000,
+});
+
+const loginEmailLimiter = new Ratelimit({
+    redis,
+    limiter: Ratelimit.slidingWindow(5, "15 m"),
+    prefix: `${namespace}:auth:login:email`,
+    analytics: false,
+    timeout: 3000,
+});
+
+const mfaVerifyLimiter = new Ratelimit({
+    redis,
+    limiter: Ratelimit.slidingWindow(5, "5 m"),
+    prefix: `${namespace}:auth:mfa:verify`,
+    analytics: false,
+    timeout: 3000,
+});
+
+const mfaEnrollLimiter = new Ratelimit({
+    redis,
+    limiter: Ratelimit.slidingWindow(3, "1 h"),
+    prefix: `${namespace}:auth:mfa:enroll`,
+    analytics: false,
+    timeout: 3000,
+});
+
+export function checkLoginIp(ip: string) {
+    return checkLimit(loginIpLimiter, ip);
+}
+
+export function checkLoginEmail(email: string) {
+    return checkLimit(loginEmailLimiter, email.trim().toLowerCase());
+}
+
+export function checkMfaVerify(userId: string) {
+    return checkLimit(mfaVerifyLimiter, userId);
+}
+
+export function checkMfaEnroll(userId: string) {
+    return checkLimit(mfaEnrollLimiter, userId);
+}

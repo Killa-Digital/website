@@ -13,7 +13,8 @@ type IconName =
     | "arrow"
     | "logout"
     | "close"
-    | "building";
+    | "building"
+    | "activity";
 
 function Icon({
                   name,
@@ -43,6 +44,13 @@ function Icon({
                 <circle cx="9" cy="7" r="4" />
                 <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
                 <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
+            </>
+        ),
+        activity: (
+            <>
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5">
+                    <path d="M3 12a9 9 0 1 0 9-9 9 9 0 0 0-6.7 3L3 9M3 3v6h6M12 7v5l3 2" />
+                </svg>
             </>
         ),
         globe: (
@@ -121,6 +129,16 @@ const NAV_GROUPS: {
                 label: "Clientes",
                 href: "/clientes",
                 icon: "clients",
+            },
+        ],
+    },
+    {
+        title: "Seguridad",
+        items: [
+            {
+                label: "Actividad",
+                href: "/actividad",
+                icon: "activity",
             },
         ],
     },
@@ -205,8 +223,6 @@ export function AdminSidebar({
                 text-white
             "
         >
-            {/* Decoración ambiental */}
-
             <div
                 aria-hidden="true"
                 className="
@@ -216,8 +232,6 @@ export function AdminSidebar({
                     rounded-[38%] bg-violet-500/10
                 "
             />
-
-            {/* Marca */}
 
             <div className="flex items-center justify-between px-5 pb-6 pt-7">
                 <Link
@@ -277,8 +291,6 @@ export function AdminSidebar({
                 </button>
             </div>
 
-            {/* Espacio de trabajo */}
-
             <div className="px-4">
                 <div
                     className="
@@ -310,8 +322,6 @@ export function AdminSidebar({
                     </div>
                 </div>
             </div>
-
-            {/* Navegación */}
 
             <div
                 className="
@@ -435,8 +445,6 @@ export function AdminSidebar({
                 </nav>
             </div>
 
-            {/* Acciones inferiores */}
-
             <div className="px-4 pb-4">
                 <div className="mb-3 border-t border-white/[0.07] pt-4">
                     <Link
@@ -524,8 +532,6 @@ export function AdminSidebar({
 
     return (
         <>
-            {/* Sidebar de escritorio */}
-
             <aside
                 className="
                     hidden w-[270px] shrink-0

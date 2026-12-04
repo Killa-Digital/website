@@ -8,6 +8,7 @@ const ROUTE_TITLES: Record<string, string> = {
     "/dashboard": "Resumen",
     "/pedidos": "Solicitudes",
     "/clientes": "Clientes",
+    "/actividad": "Actividad",
 };
 
 interface AdminTopbarProps {
@@ -58,8 +59,6 @@ export function AdminTopbar({
                     sm:px-5
                 "
             >
-                {/* Navegación y breadcrumbs */}
-
                 <div className="flex min-w-0 items-center gap-3">
                     <button
                         type="button"

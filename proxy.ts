@@ -10,7 +10,9 @@ export const config = {
         "/dashboard/:path*",
         "/pedidos/:path*",
         "/clientes/:path*",
+        "/actividad/:path*",
         "/login",
+        "/mfa",
         "/api/admin/:path*",
     ],
 };

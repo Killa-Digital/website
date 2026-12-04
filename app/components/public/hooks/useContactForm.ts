@@ -117,12 +117,12 @@ export function useContactForm(initialService: ServiceId | "" = "") {
             if (!response.ok) {
                 const result = await response.json().catch(() => null);
 
-                setError(
-                    typeof result?.error === "string"
-                        ? result.error
-                        : "No pudimos enviar tu solicitud. Inténtalo nuevamente."
-                );
+                if (response.status === 409 && result?.code === "DUPLICATE_REQUEST") {
+                    setStatus("success");
+                    return;
+                }
 
+                setError(typeof result?.error === "string" ? result.error : "No pudimos enviar tu solicitud. Inténtalo nuevamente.");
                 setStatus("error");
                 return;
             }

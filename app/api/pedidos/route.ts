@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { publicSolicitudSchema } from "@/app/lib/validations/solicitudes.schema";
-import { createSolicitud, ServicioNoDisponibleError } from "@/app/lib/repositories/solicitudes.repository";
+import { createSolicitud, ServicioNoDisponibleError, SolicitudDuplicadaError } from "@/app/lib/repositories/solicitudes.repository";
 import { verifyTurnstile } from "@/app/lib/security/turnstile";
 import { checkContactIp, checkContactEmail } from "@/app/lib/security/rateLimit";
 import { getRequestIp } from "@/app/lib/security/requestIp";
@@ -154,6 +154,13 @@ export async function POST(request: Request) {
             message: "Solicitud registrada correctamente.",
         }, { status: 201 });
     } catch (error) {
+        if (error instanceof SolicitudDuplicadaError) {
+            return NextResponse.json({
+                error: error.message,
+                code: "DUPLICATE_REQUEST",
+            }, { status: 409 });
+        }
+
         if (error instanceof ServicioNoDisponibleError) {
             return NextResponse.json({ error: error.message }, { status: 400 });
         }

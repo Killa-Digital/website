@@ -16,47 +16,38 @@ export class ServicioNoDisponibleError extends Error {
     }
 }
 
+export class SolicitudDuplicadaError extends Error {
+    constructor() {
+        super("Ya recibimos una solicitud similar recientemente. No es necesario enviarla nuevamente.");
+        this.name = "SolicitudDuplicadaError";
+    }
+}
+
 export async function createSolicitud(input: CreateSolicitudInput) {
     const supabase = createAdminClient();
 
-    const { data: servicio, error: servicioError } = await supabase
-        .from("servicios")
-        .select("id, activo")
-        .eq("id", input.tipo)
-        .maybeSingle();
-
-    if (servicioError) {
-        console.error("[solicitudes:servicio]", {
-            code: servicioError.code,
-            message: servicioError.message,
-            details: servicioError.details,
-            hint: servicioError.hint,
-        });
-
-        throw new Error("No se pudo consultar el servicio.");
-    }
-
-    if (!servicio?.activo) {
-        throw new ServicioNoDisponibleError();
-    }
-
-    const { error } = await supabase.from("solicitudes").insert({
-        cliente: input.cliente,
-        correo: input.correo.toLowerCase(),
-        telefono: input.telefono,
-        tipo: input.tipo,
-        detalles: input.detalles,
+    const { data, error } = await supabase.rpc("registrar_solicitud", {
+        p_cliente: input.cliente,
+        p_correo: input.correo,
+        p_telefono: input.telefono,
+        p_tipo: input.tipo,
+        p_detalles: input.detalles,
     });
 
     if (error) {
-        console.error("[solicitudes:insert]", {
-            code: error.code,
-            message: error.message,
-            details: error.details,
-            hint: error.hint,
-        });
-
+        console.error("[solicitudes:registrar]", { code: error.code, message: error.message });
         throw new Error("No se pudo registrar la solicitud.");
+    }
+
+    switch (data) {
+        case "registrada":
+            return;
+        case "duplicada":
+            throw new SolicitudDuplicadaError();
+        case "servicio_no_disponible":
+            throw new ServicioNoDisponibleError();
+        default:
+            throw new Error("Resultado inesperado al registrar la solicitud.");
     }
 }
 

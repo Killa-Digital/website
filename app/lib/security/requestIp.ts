@@ -1,8 +1,11 @@
 import "server-only";
 
 import { isIP } from "node:net";
+import { headers } from "next/headers";
 
-export function getRequestIp(request: Request): string {
+type RequestHeaders = Pick<Headers, "get">;
+
+function resolveIp(requestHeaders: RequestHeaders): string {
     const header = process.env.RATE_LIMIT_IP_HEADER;
 
     if (header === "local") {
@@ -17,11 +20,19 @@ export function getRequestIp(request: Request): string {
         throw new Error("No se ha configurado la cabecera de IP confiable.");
     }
 
-    const value = request.headers.get(header)?.trim();
+    const value = requestHeaders.get(header)?.trim();
 
     if (!value || !isIP(value)) {
         throw new Error("No se pudo determinar una dirección IP confiable.");
     }
 
     return value.toLowerCase();
+}
+
+export function getRequestIp(request: Request): string {
+    return resolveIp(request.headers);
+}
+
+export async function getActionIp(): Promise<string> {
+    return resolveIp(await headers());
 }
