@@ -2,8 +2,37 @@ import { NextResponse } from "next/server";
 import { publicSolicitudSchema } from "@/app/lib/validations/solicitudes.schema";
 import { createSolicitud, ServicioNoDisponibleError } from "@/app/lib/repositories/solicitudes.repository";
 import { verifyTurnstile } from "@/app/lib/security/turnstile";
+import { checkContactIp, checkContactEmail } from "@/app/lib/security/rateLimit";
+import { getRequestIp } from "@/app/lib/security/requestIp";
 
 const MAX_BODY_SIZE = 20_000;
+
+export const runtime = "nodejs";
+
+function tooManyRequests(message: string, retryAfter: number) {
+    return NextResponse.json({
+        error: message,
+        retryAfter,
+    }, {
+        status: 429,
+        headers: {
+            "Retry-After": String(retryAfter),
+            "Cache-Control": "no-store",
+        },
+    });
+}
+
+function securityUnavailable() {
+    return NextResponse.json({
+        error: "El servicio no está disponible temporalmente. Inténtalo nuevamente en unos minutos.",
+    }, {
+        status: 503,
+        headers: {
+            "Retry-After": "30",
+            "Cache-Control": "no-store",
+        },
+    });
+}
 
 class BodyTooLargeError extends Error {}
 
@@ -40,6 +69,21 @@ async function readBody(request: Request): Promise<unknown> {
 }
 
 export async function POST(request: Request) {
+    try {
+        const ip = getRequestIp(request);
+        const limit = await checkContactIp(ip);
+
+        if (!limit.allowed) {
+            return tooManyRequests(
+                "Has realizado demasiados intentos. Espera unos minutos antes de volver a intentarlo.",
+                limit.retryAfter
+            );
+        }
+    } catch {
+        console.error("[POST /api/pedidos] Rate limit IP no disponible");
+        return securityUnavailable();
+    }
+
     const contentType = request.headers.get("content-type") ?? "";
 
     if (contentType.split(";")[0].trim().toLowerCase() !== "application/json") {
@@ -85,10 +129,21 @@ export async function POST(request: Request) {
         }
     } catch {
         console.error("[POST /api/pedidos] Error de verificación");
+        return securityUnavailable();
+    }
 
-        return NextResponse.json({
-            error: "La verificación de seguridad no está disponible. Inténtalo más tarde.",
-        }, { status: 503 });
+    try {
+        const limit = await checkContactEmail(solicitud.correo);
+
+        if (!limit.allowed) {
+            return tooManyRequests(
+                "Se ha alcanzado el límite de solicitudes para este correo. Inténtalo más tarde.",
+                limit.retryAfter
+            );
+        }
+    } catch {
+        console.error("[POST /api/pedidos] Rate limit email no disponible");
+        return securityUnavailable();
     }
 
     try {

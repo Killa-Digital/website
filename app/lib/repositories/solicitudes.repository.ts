@@ -26,7 +26,13 @@ export async function createSolicitud(input: CreateSolicitudInput) {
         .maybeSingle();
 
     if (servicioError) {
-        console.error("[solicitudes:servicio]", servicioError.code);
+        console.error("[solicitudes:servicio]", {
+            code: servicioError.code,
+            message: servicioError.message,
+            details: servicioError.details,
+            hint: servicioError.hint,
+        });
+
         throw new Error("No se pudo consultar el servicio.");
     }
 
@@ -43,7 +49,13 @@ export async function createSolicitud(input: CreateSolicitudInput) {
     });
 
     if (error) {
-        console.error("[solicitudes:insert]", error.code);
+        console.error("[solicitudes:insert]", {
+            code: error.code,
+            message: error.message,
+            details: error.details,
+            hint: error.hint,
+        });
+
         throw new Error("No se pudo registrar la solicitud.");
     }
 }
