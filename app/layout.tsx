@@ -22,7 +22,7 @@ const plusJakarta = Plus_Jakarta_Sans({
 export const metadata: Metadata = {
     title: "Killa Digital",
     description:
-        "Desarrollo web, sistemas personalizados, tiendas online y control de asistencia biométrico.",
+        "Desarrollo web, sistemas personalizados, tiendas online y controles de asistencia biométrico.",
 };
 
 export default function RootLayout({
