@@ -1,4 +1,3 @@
-
 "use client";
 
 import Image from "next/image";
@@ -20,6 +19,7 @@ type ProjectImage = {
     src: string;
     alt: string;
     label: string;
+    aspectRatio?: string;
 };
 
 type Project = {
@@ -100,6 +100,23 @@ const PROJECTS: Project[] = [
                 alt: "Panel administrativo de IM SHOP",
                 label: "Panel administrativo",
             },
+        ],
+    },
+    {
+        id: "killa-digital",
+        title: "Killa Digital Workspace",
+        category: "sistemas",
+        status: "production",
+        description: "Nuestra propia plataforma de gestión comercial, que conecta la página corporativa con un espacio de trabajo privado para centralizar clientes, solicitudes y presupuestos, con control de acceso y trazabilidad de operaciones.",
+        features: ["Web corporativa integrada", "Dashboard de gestión comercial", "Gestión de clientes y solicitudes", "Seguimiento de presupuestos", "Acceso seguro con doble factor", "Historial de actividad"],
+        url: "https://killa.digital/",
+        color: "#7C3AED",
+        images: [
+            { src: "/projects/killa-digital/home.webp", alt: "Página corporativa de Killa Digital", label: "Página corporativa" },
+            { src: "/projects/killa-digital/dashboard.webp", alt: "Dashboard de Killa Digital Workspace", label: "Dashboard" },
+            { src: "/projects/killa-digital/pedidos.webp", alt: "Gestión de solicitudes", label: "Solicitudes" },
+            { src: "/projects/killa-digital/clientes.webp", alt: "Gestión de clientes", label: "Clientes" },
+            { src: "/projects/killa-digital/actividad.webp", alt: "Historial de actividad", label: "Actividad" },
         ],
     },
 ];
@@ -251,38 +268,18 @@ function ProjectsBackground() {
     return (
         <div
             aria-hidden="true"
-            className="
-                pointer-events-none
-                absolute inset-0 z-0
-                overflow-hidden
-            "
+            className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
         >
             <div
-                className="
-                    pj-morph absolute
-                    -right-48 -top-64
-                    h-[750px] w-[750px]
-                    bg-sky-400/25
-                    lg:h-[900px] lg:w-[900px]
-                "
+                className="pj-morph absolute -right-48 -top-64 h-[750px] w-[750px] bg-sky-400/25 lg:h-[900px] lg:w-[900px]"
             />
 
             <div
-                className="
-                    absolute -bottom-64 -left-48
-                    h-[600px] w-[600px]
-                    rotate-12 rounded-[38%]
-                    bg-sky-950/25
-                "
+                className="absolute -bottom-64 -left-48 h-[600px] w-[600px] rotate-12 rounded-[38%] bg-sky-950/25"
             />
 
             <div
-                className="
-                    absolute right-0 top-20
-                    h-[500px] w-[500px]
-                    rounded-full bg-white/[0.08]
-                    blur-[130px]
-                "
+                className="absolute right-0 top-20 h-[500px] w-[500px] rounded-full bg-white/[0.08] blur-[130px]"
             />
 
             <div
@@ -306,19 +303,11 @@ function ProjectsBackground() {
             />
 
             <div
-                className="
-                    absolute -right-40 -top-40
-                    h-[500px] w-[500px]
-                    rounded-full border border-white/10
-                "
+                className="absolute -right-40 -top-40 h-[500px] w-[500px] rounded-full border border-white/10"
             />
 
             <div
-                className="
-                    absolute -right-28 -top-28
-                    h-[400px] w-[400px]
-                    rounded-full border border-white/10
-                "
+                className="absolute -right-28 -top-28 h-[400px] w-[400px] rounded-full border border-white/10"
             />
         </div>
     );
@@ -340,22 +329,19 @@ function ProjectScreenshot({
                                image,
                                className = "",
                                sizes,
+                               onLoad,
                            }: {
     image: ProjectImage;
     className?: string;
     sizes: string;
+    onLoad?: (width: number, height: number) => void;
 }) {
     const [failed, setFailed] = useState(false);
 
     if (failed) {
         return (
             <div
-                className="
-                    absolute inset-0 flex
-                    flex-col items-center justify-center
-                    gap-2 bg-slate-900 p-4
-                    text-center text-white/50
-                "
+                className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-slate-900 p-4 text-center text-white/50"
             >
                 <Icon name="image" className="h-7 w-7" />
 
@@ -375,6 +361,10 @@ function ProjectScreenshot({
             unoptimized={
                 process.env.NODE_ENV === "development"
             }
+            onLoad={(event) => {
+                const { naturalWidth, naturalHeight } = event.currentTarget;
+                if (naturalWidth && naturalHeight) onLoad?.(naturalWidth, naturalHeight);
+            }}
             onError={() => setFailed(true)}
             draggable={false}
             className={className}
@@ -382,9 +372,6 @@ function ProjectScreenshot({
     );
 }
 
-/* ──────────────────────────────────────
-   GALERÍA DE PROYECTO
-────────────────────────────────────── */
 
 function ProjectGallery({
                             project,
@@ -392,6 +379,7 @@ function ProjectGallery({
     project: Project;
 }) {
     const [activeImage, setActiveImage] = useState(0);
+    const [ratios, setRatios] = useState<Record<string, string>>({});
 
     const dialogRef = useRef<HTMLDialogElement>(null);
     const expandRef = useRef<HTMLButtonElement>(null);
@@ -419,23 +407,11 @@ function ProjectGallery({
     return (
         <div className="min-w-0">
             <div
-                className="
-                    relative overflow-hidden
-                    rounded-[24px]
-                    border border-white/15
-                    bg-slate-950/60
-                    shadow-[0_20px_50px_rgba(0,0,0,0.15)]
-                "
+                className="relative overflow-hidden rounded-[24px] border border-white/15 bg-slate-950/60 shadow-[0_20px_50px_rgba(0,0,0,0.15)]"
             >
-                {/* Barra superior del navegador */}
 
                 <div
-                    className="
-                        flex items-center gap-3
-                        border-b border-white/10
-                        bg-slate-900/80
-                        px-4 py-3
-                    "
+                    className="flex items-center gap-3 border-b border-white/10 bg-slate-900/80 px-4 py-3"
                 >
                     <div className="flex shrink-0 gap-1.5">
                         <span className="h-2.5 w-2.5 rounded-full bg-white/25" />
@@ -444,12 +420,7 @@ function ProjectGallery({
                     </div>
 
                     <div
-                        className="
-                            min-w-0 flex-1 truncate
-                            rounded-lg bg-white/[0.06]
-                            px-3 py-1.5 text-center
-                            text-[10px] text-white/55
-                        "
+                        className="min-w-0 flex-1 truncate rounded-lg bg-white/[0.06] px-3 py-1.5 text-center text-[10px] text-white/55"
                     >
                         {project.url
                             ? project.url.replace(
@@ -465,14 +436,9 @@ function ProjectGallery({
                     />
                 </div>
 
-                {/* Imagen principal */}
-
                 <div
-                    className="
-                        relative isolate
-                        aspect-[16/10] w-full
-                        overflow-hidden bg-slate-900
-                    "
+                    className="relative isolate w-full overflow-hidden bg-slate-900"
+                    style={{ aspectRatio: current?.aspectRatio ?? (current ? ratios[current.src] : undefined) ?? "16 / 9" }}
                     onKeyDown={(event) => {
                         if (event.key === "ArrowLeft") {
                             event.preventDefault();
@@ -497,11 +463,10 @@ function ProjectGallery({
                                         (max-width: 1023px) 90vw,
                                         50vw
                                     "
+                                    onLoad={(width, height) => setRatios((previous) => ({ ...previous, [current.src]: `${width} / ${height}` }))}
                                     className="object-contain"
                                 />
                             </div>
-
-                            {/* Ampliar imagen */}
 
                             <button
                                 ref={expandRef}
@@ -515,8 +480,6 @@ function ProjectGallery({
                             >
                                 <Icon name="expand" className="h-4 w-4" />
                             </button>
-
-                            {/* Navegación */}
 
                             {total > 1 && (
                                 <>
@@ -553,31 +516,17 @@ function ProjectGallery({
                             )}
 
                             <div
-                                className="
-                                    pointer-events-none absolute
-                                    inset-x-0 bottom-0
-                                    bg-gradient-to-t
-                                    from-black/75 to-transparent
-                                    px-4 pb-4 pt-10
-                                "
+                                className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent px-4 pb-4 pt-10"
                             >
                                 <div
-                                    className="
-                                        flex items-center
-                                        justify-between gap-3
-                                    "
+                                    className="flex items-center justify-between gap-3"
                                 >
                                     <span className="text-xs font-medium">
                                         {current.label}
                                     </span>
 
                                     <span
-                                        className="
-                                            rounded-full bg-black/30
-                                            px-3 py-1.5
-                                            text-[10px] tabular-nums
-                                            backdrop-blur-md
-                                        "
+                                        className="rounded-full bg-black/30 px-3 py-1.5 text-[10px] tabular-nums backdrop-blur-md"
                                     >
                                         {activeImage + 1} / {total}
                                     </span>
@@ -586,11 +535,7 @@ function ProjectGallery({
                         </>
                     ) : (
                         <div
-                            className="
-                                flex h-full flex-col
-                                items-center justify-center
-                                gap-4 p-6 text-center
-                            "
+                            className="flex h-full flex-col items-center justify-center gap-4 p-6 text-center"
                         >
                             <Icon
                                 name="image"
@@ -605,16 +550,11 @@ function ProjectGallery({
                 </div>
             </div>
 
-            {/* Miniaturas */}
-
             {total > 1 && (
                 <div
                     role="group"
                     aria-label="Imágenes del proyecto"
-                    className="
-                        mt-3 flex gap-2
-                        overflow-x-auto p-1
-                    "
+                    className="mt-3 flex gap-2 overflow-x-auto p-1"
                 >
                     {project.images.map((image, index) => {
                         const active = activeImage === index;
@@ -627,8 +567,8 @@ function ProjectGallery({
                                 aria-label={`Ver ${image.label}`}
                                 aria-pressed={active}
                                 className={`
-                                    group relative aspect-[16/10]
-                                    w-[calc((100%-1.5rem)/4)]
+                                    group relative aspect-video
+                                    w-[calc((100%_-_1.5rem)/4)]
                                     min-w-[72px] max-w-[150px]
                                     shrink-0 cursor-pointer
                                     overflow-hidden rounded-xl
@@ -647,11 +587,7 @@ function ProjectGallery({
                                 <ProjectScreenshot
                                     image={image}
                                     sizes="150px"
-                                    className="
-                                        object-cover
-                                        transition-transform duration-300
-                                        group-hover:scale-105
-                                    "
+                                    className="object-cover transition-transform duration-300 group-hover:scale-105"
                                 />
                             </button>
                         );
@@ -664,8 +600,6 @@ function ProjectGallery({
                     ? `${current.label}, imagen ${activeImage + 1} de ${total}`
                     : "No hay imágenes disponibles"}
             </p>
-
-            {/* Galería ampliada */}
 
             <dialog
                 ref={dialogRef}
@@ -687,23 +621,11 @@ function ProjectGallery({
                         changeImage(1);
                     }
                 }}
-                className="
-                    pj-dialog fixed inset-0 m-auto
-                    max-h-[95dvh] w-[95vw]
-                    max-w-[1400px]
-                    overflow-auto rounded-[24px]
-                    border border-white/15
-                    bg-slate-950 p-0 text-white
-                    shadow-2xl
-                "
+                className="pj-dialog fixed inset-0 m-auto max-h-[95dvh] w-[95vw] max-w-[1400px] overflow-auto rounded-[24px] border border-white/15 bg-slate-950 p-0 text-white shadow-2xl"
             >
                 <div>
                     <div
-                        className="
-                            flex items-center
-                            justify-between gap-4
-                            px-4 py-3 sm:px-6
-                        "
+                        className="flex items-center justify-between gap-4 px-4 py-3 sm:px-6"
                     >
                         <div>
                             <p className="text-sm font-semibold">
@@ -727,11 +649,7 @@ function ProjectGallery({
 
                     {current && (
                         <div
-                            className="
-                                relative h-[55dvh]
-                                w-full bg-black
-                                sm:h-[70dvh]
-                            "
+                            className="relative h-[55dvh] w-full bg-black sm:h-[70dvh]"
                         >
                             <ProjectScreenshot
                                 key={current.src}
@@ -744,10 +662,7 @@ function ProjectGallery({
 
                     {total > 1 && (
                         <div
-                            className="
-                                flex items-center
-                                justify-center gap-6 p-4
-                            "
+                            className="flex items-center justify-center gap-6 p-4"
                         >
                             <button
                                 type="button"
@@ -778,9 +693,6 @@ function ProjectGallery({
     );
 }
 
-/* ──────────────────────────────────────
-   TARJETA DE PROYECTO
-────────────────────────────────────── */
 
 function ProjectCard({
                          project,
@@ -796,55 +708,26 @@ function ProjectCard({
             style={{
                 "--project-color": project.color,
             } as CSSProperties}
-            className="
-                pj-enter relative isolate
-                overflow-hidden rounded-[28px]
-                border border-white/20
-                bg-black/10
-                shadow-[0_20px_70px_rgba(0,0,0,0.08)]
-                sm:rounded-[36px]
-            "
+            className="pj-enter relative isolate overflow-hidden rounded-[28px] border border-white/20 bg-black/10 shadow-[0_20px_70px_rgba(0,0,0,0.08)] sm:rounded-[36px]"
         >
-            {/* Iluminación personalizada */}
 
             <div
                 aria-hidden="true"
-                className="
-                    pointer-events-none absolute
-                    -left-32 top-0 -z-10
-                    h-80 w-80 rounded-full
-                    bg-[var(--project-color)]
-                    opacity-[0.12] blur-[110px]
-                "
+                className="pointer-events-none absolute -left-32 top-0 -z-10 h-80 w-80 rounded-full bg-[var(--project-color)] opacity-[0.12] blur-[110px]"
             />
 
             <div
-                className="
-                    grid items-center gap-7
-                    p-4 sm:p-7
-                    lg:grid-cols-[1.15fr_0.85fr]
-                    lg:gap-10 lg:p-9
-                    xl:gap-12 xl:p-12
-                "
+                className="grid items-center gap-7 p-4 sm:p-7 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-10 lg:p-9 xl:gap-12 xl:p-12"
             >
-                {/* Galería */}
 
                 <ProjectGallery project={project} />
 
-                {/* Información */}
-
                 <div>
                     <div
-                        className="
-                            mb-5 flex flex-wrap
-                            items-center gap-3
-                        "
+                        className="mb-5 flex flex-wrap items-center gap-3"
                     >
                         <span
-                            className="
-                                text-xs font-medium
-                                tabular-nums text-white/50
-                            "
+                            className="text-xs font-medium tabular-nums text-white/50"
                         >
                             {String(index + 1).padStart(2, "0")}
                         </span>
@@ -852,12 +735,7 @@ function ProjectCard({
                         <span className="h-px w-5 bg-white/30" />
 
                         <span
-                            className="
-                                inline-flex items-center gap-2
-                                rounded-full border border-white/10
-                                bg-white/10 px-3 py-1.5
-                                text-[10px] font-medium
-                            "
+                            className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/10 px-3 py-1.5 text-[10px] font-medium"
                         >
                             <span
                                 className={`
@@ -871,44 +749,26 @@ function ProjectCard({
                     </div>
 
                     <h2
-                        className="
-                            text-[clamp(2.2rem,4vw,4rem)]
-                            font-bold leading-none
-                            tracking-[-0.045em]
-                        "
+                        className="text-[clamp(2.2rem,4vw,4rem)] font-bold leading-none tracking-[-0.045em]"
                     >
                         {project.title}
                     </h2>
 
                     <p
-                        className="
-                            mt-3 text-sm font-medium
-                            text-[#BAE6FD]
-                        "
+                        className="mt-3 text-sm font-medium text-[#BAE6FD]"
                     >
                         {CATEGORIES[project.category]}
                     </p>
 
                     <p
-                        className="
-                            mt-5 max-w-xl
-                            text-sm leading-relaxed
-                            text-white/85 sm:text-base
-                        "
+                        className="mt-5 max-w-xl text-sm leading-relaxed text-white/85 sm:text-base"
                     >
                         {project.description}
                     </p>
 
-                    {/* Funcionalidades */}
-
                     <div className="mt-7">
                         <h3
-                            className="
-                                mb-3 text-[10px]
-                                font-semibold uppercase
-                                tracking-[0.18em]
-                                text-white/60
-                            "
+                            className="mb-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-white/60"
                         >
                             Qué desarrollamos
                         </h3>
@@ -917,21 +777,10 @@ function ProjectCard({
                             {project.features.map((feature) => (
                                 <div
                                     key={feature}
-                                    className="
-                                        flex items-center gap-2.5
-                                        rounded-xl
-                                        border border-white/10
-                                        bg-white/[0.06]
-                                        p-3
-                                    "
+                                    className="flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/[0.06] p-3"
                                 >
                                     <span
-                                        className="
-                                            flex h-6 w-6 shrink-0
-                                            items-center justify-center
-                                            rounded-full bg-white/10
-                                            text-[#BAE6FD]
-                                        "
+                                        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white/10 text-[#BAE6FD]"
                                     >
                                         <Icon
                                             name="check"
@@ -947,51 +796,24 @@ function ProjectCard({
                         </div>
                     </div>
 
-                    {/* Acciones */}
-
                     <div
-                        className="
-                            mt-7 flex flex-wrap
-                            items-center gap-3
-                        "
+                        className="mt-7 flex flex-wrap items-center gap-3"
                     >
                         {project.url && (
                             <a
                                 href={project.url}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="
-                                    group inline-flex
-                                    items-center justify-center
-                                    gap-3 rounded-full bg-white
-                                    py-3 pl-5 pr-3
-                                    text-sm font-bold text-sky-800
-                                    transition-all duration-300
-                                    hover:-translate-y-0.5
-                                    hover:shadow-lg
-                                    focus-visible:outline-2
-                                    focus-visible:outline-offset-4
-                                    focus-visible:outline-white
-                                    motion-reduce:transform-none
-                                "
+                                className="group inline-flex items-center justify-center gap-3 rounded-full bg-white py-3 pl-5 pr-3 text-sm font-bold text-sky-800 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white motion-reduce:transform-none"
                             >
-                                Visitar proyecto
+                                {project.id === "killa-digital" ? "Ver sitio web" : "Visitar proyecto"}
 
                                 <span
-                                    className="
-                                        flex h-8 w-8
-                                        items-center justify-center
-                                        rounded-full bg-sky-800
-                                        text-white
-                                    "
+                                    className="flex h-8 w-8 items-center justify-center rounded-full bg-sky-800 text-white"
                                 >
                                     <Icon
                                         name="arrow"
-                                        className="
-                                            h-4 w-4
-                                            transition-transform
-                                            group-hover:rotate-12
-                                        "
+                                        className="h-4 w-4 transition-transform group-hover:rotate-12"
                                     />
                                 </span>
                             </a>
@@ -999,19 +821,7 @@ function ProjectCard({
 
                         <Link
                             href={`/contacto?proyecto=${encodeURIComponent(project.category)}`}
-                            className="
-                                inline-flex items-center
-                                justify-center gap-2
-                                rounded-full
-                                border border-white/30
-                                px-5 py-3.5
-                                text-sm font-semibold
-                                transition-colors
-                                hover:bg-white/10
-                                focus-visible:outline-2
-                                focus-visible:outline-offset-4
-                                focus-visible:outline-white
-                            "
+                            className="inline-flex items-center justify-center gap-2 rounded-full border border-white/30 px-5 py-3.5 text-sm font-semibold transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
                         >
                             Quiero algo similar
                             <Icon name="arrow" className="h-4 w-4" />
@@ -1023,9 +833,6 @@ function ProjectCard({
     );
 }
 
-/* ──────────────────────────────────────
-   COMPONENTE PRINCIPAL
-────────────────────────────────────── */
 
 export function ProjectsShowcase() {
     const [filter, setFilter] =
@@ -1043,68 +850,34 @@ export function ProjectsShowcase() {
 
     return (
         <section
-            className="
-                relative isolate min-h-dvh
-                w-full overflow-hidden
-                bg-[#0369A1] text-white
-            "
+            className="relative isolate min-h-dvh w-full overflow-hidden bg-[#0369A1] text-white"
         >
             <style>{CSS}</style>
 
             <ProjectsBackground />
 
             <div
-                className="
-                    relative z-10 mx-auto
-                    flex min-h-dvh max-w-[1600px]
-                    flex-col justify-center
-                    px-5 pb-28 pt-28
-                    sm:px-8
-                    lg:px-14 lg:py-28
-                    xl:px-20 xl:py-32
-                    2xl:px-24
-                "
+                className="relative z-10 mx-auto flex min-h-dvh max-w-[1600px] flex-col justify-center px-5 pb-28 pt-28 sm:px-8 lg:px-14 lg:py-28 xl:px-20 xl:py-32 2xl:px-24"
             >
-                {/* ─────────────────────
-                    ENCABEZADO
-                ───────────────────── */}
 
                 <header
-                    className="
-                        pj-enter mb-8
-                        flex flex-col gap-5
-                        lg:mb-10 lg:flex-row
-                        lg:items-end lg:justify-between
-                    "
+                    className="pj-enter mb-8 flex flex-col gap-5 lg:mb-10 lg:flex-row lg:items-end lg:justify-between"
                 >
                     <div>
                         <div
-                            className="
-                                mb-4 inline-flex items-center
-                                gap-2 rounded-full
-                                border border-white/20
-                                bg-white/10 px-4 py-2
-                                backdrop-blur-md
-                            "
+                            className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 backdrop-blur-md"
                         >
                             <span className="h-1.5 w-1.5 rounded-full bg-[#BAE6FD]" />
 
                             <span
-                                className="
-                                    text-[10px] font-semibold
-                                    uppercase tracking-[0.2em]
-                                "
+                                className="text-[10px] font-semibold uppercase tracking-[0.2em]"
                             >
                                 Nuestro portafolio
                             </span>
                         </div>
 
                         <h1
-                            className="
-                                text-[clamp(2.5rem,5vw,5rem)]
-                                font-bold leading-[1.04]
-                                tracking-[-0.045em]
-                            "
+                            className="text-[clamp(2.5rem,5vw,5rem)] font-bold leading-[1.04] tracking-[-0.045em]"
                         >
                             Ideas que se convierten
 
@@ -1115,11 +888,7 @@ export function ProjectsShowcase() {
                     </div>
 
                     <p
-                        className="
-                            max-w-sm text-sm
-                            leading-relaxed text-white/85
-                            sm:text-base lg:pb-2
-                        "
+                        className="max-w-sm text-sm leading-relaxed text-white/85 sm:text-base lg:pb-2"
                     >
                         Conoce las soluciones que hemos
                         construido y cómo transformamos
@@ -1128,18 +897,11 @@ export function ProjectsShowcase() {
                     </p>
                 </header>
 
-                {/* ─────────────────────
-                    FILTROS
-                ───────────────────── */}
-
                 {availableCategories.length > 1 && (
                     <div
                         role="group"
                         aria-label="Filtrar proyectos"
-                        className="
-                            mb-6 flex flex-wrap
-                            items-center gap-2
-                        "
+                        className="mb-6 flex flex-wrap items-center gap-2"
                     >
                         {(
                             ["all", ...availableCategories] as const
@@ -1176,16 +938,9 @@ export function ProjectsShowcase() {
                     </div>
                 )}
 
-                {/* ─────────────────────
-                    PROYECTOS
-                ───────────────────── */}
-
                 <div className="mb-3 flex items-center justify-between gap-4">
                     <span
-                        className="
-                            text-xs font-medium
-                            text-white/65
-                        "
+                        className="text-xs font-medium text-white/65"
                         aria-live="polite"
                     >
                         {filteredProjects.length === 1
@@ -1194,11 +949,7 @@ export function ProjectsShowcase() {
                     </span>
 
                     <span
-                        className="
-                            hidden text-[10px]
-                            uppercase tracking-[0.15em]
-                            text-white/50 sm:block
-                        "
+                        className="hidden text-[10px] uppercase tracking-[0.15em] text-white/50 sm:block"
                     >
                         Soluciones reales · Ideas reales
                     </span>
@@ -1215,12 +966,7 @@ export function ProjectsShowcase() {
 
                     {filteredProjects.length === 0 && (
                         <div
-                            className="
-                                rounded-[28px]
-                                border border-white/15
-                                bg-white/10
-                                p-12 text-center
-                            "
+                            className="rounded-[28px] border border-white/15 bg-white/10 p-12 text-center"
                         >
                             <p className="text-sm text-white/80">
                                 Próximamente, nuevos proyectos.
@@ -1229,65 +975,32 @@ export function ProjectsShowcase() {
                     )}
                 </div>
 
-                {/* ─────────────────────
-                    LLAMADA A LA ACCIÓN
-                ───────────────────── */}
-
                 <div
-                    className="
-                        relative mt-8 overflow-hidden
-                        rounded-[28px]
-                        border border-white/20
-                        bg-white/[0.08]
-                        p-6 sm:p-8
-                        lg:mt-10 lg:p-10
-                    "
+                    className="relative mt-8 overflow-hidden rounded-[28px] border border-white/20 bg-white/[0.08] p-6 sm:p-8 lg:mt-10 lg:p-10"
                 >
                     <div
                         aria-hidden="true"
-                        className="
-                            pointer-events-none absolute
-                            -right-20 -top-28
-                            h-64 w-64 rotate-12
-                            rounded-[38%] bg-white/[0.06]
-                        "
+                        className="pointer-events-none absolute -right-20 -top-28 h-64 w-64 rotate-12 rounded-[38%] bg-white/[0.06]"
                     />
 
                     <div
-                        className="
-                            relative flex flex-col
-                            items-start justify-between gap-6
-                            sm:flex-row sm:items-center
-                        "
+                        className="relative flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center"
                     >
                         <div>
                             <p
-                                className="
-                                    mb-2 text-[10px]
-                                    font-semibold uppercase
-                                    tracking-[0.2em]
-                                    text-[#BAE6FD]
-                                "
+                                className="mb-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#BAE6FD]"
                             >
                                 El próximo puede ser el tuyo
                             </p>
 
                             <h2
-                                className="
-                                    text-2xl font-bold
-                                    leading-tight tracking-tight
-                                    sm:text-3xl
-                                "
+                                className="text-2xl font-bold leading-tight tracking-tight sm:text-3xl"
                             >
                                 ¿Construimos algo juntos?
                             </h2>
 
                             <p
-                                className="
-                                    mt-2 max-w-xl
-                                    text-sm leading-relaxed
-                                    text-white/75
-                                "
+                                className="mt-2 max-w-xl text-sm leading-relaxed text-white/75"
                             >
                                 Cada negocio tiene una historia
                                 diferente. Hagamos que la tuya
@@ -1297,38 +1010,16 @@ export function ProjectsShowcase() {
 
                         <Link
                             href="/contacto"
-                            className="
-                                group inline-flex shrink-0
-                                items-center justify-center
-                                gap-3 rounded-full bg-white
-                                py-3 pl-6 pr-3
-                                text-sm font-bold text-sky-800
-                                transition-all duration-300
-                                hover:-translate-y-0.5
-                                hover:shadow-lg
-                                focus-visible:outline-2
-                                focus-visible:outline-offset-4
-                                focus-visible:outline-white
-                                motion-reduce:transform-none
-                            "
+                            className="group inline-flex shrink-0 items-center justify-center gap-3 rounded-full bg-white py-3 pl-6 pr-3 text-sm font-bold text-sky-800 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white motion-reduce:transform-none"
                         >
                             Iniciar mi proyecto
 
                             <span
-                                className="
-                                    flex h-9 w-9
-                                    items-center justify-center
-                                    rounded-full bg-sky-800
-                                    text-white
-                                "
+                                className="flex h-9 w-9 items-center justify-center rounded-full bg-sky-800 text-white"
                             >
                                 <Icon
                                     name="arrow"
-                                    className="
-                                        h-4 w-4
-                                        transition-transform
-                                        group-hover:rotate-12
-                                    "
+                                    className="h-4 w-4 transition-transform group-hover:rotate-12"
                                 />
                             </span>
                         </Link>
