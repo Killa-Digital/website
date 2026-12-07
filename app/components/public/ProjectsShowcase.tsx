@@ -188,6 +188,16 @@ const CSS = `
             animation: none !important;
         }
     }
+    
+    .pj-project-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    
+    @media (min-width: 1024px) {
+        .pj-project-layout {
+            grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+        }
+    }
 `;
 
 type IconName =
@@ -720,9 +730,7 @@ function ProjectCard({
                 className="pointer-events-none absolute -left-32 top-0 -z-10 h-80 w-80 rounded-full bg-[var(--project-color)] opacity-[0.12] blur-[110px]"
             />
 
-            <div
-                className="grid items-center gap-7 p-4 sm:p-7 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-10 lg:p-9 xl:gap-12 xl:p-12"
-            >
+            <div className="pj-project-layout grid items-center gap-7 p-4 sm:p-7 lg:gap-10 lg:p-9 xl:gap-12 xl:p-12">
 
                 <ProjectGallery project={project} />
 
