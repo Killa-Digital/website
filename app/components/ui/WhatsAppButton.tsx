@@ -1,5 +1,5 @@
 
-const PHONE = "51954285462";
+const PHONE = "51940718691";
 
 const MESSAGE =
     "¡Hola, Killa Digital! Me gustaría recibir información sobre sus servicios.";
