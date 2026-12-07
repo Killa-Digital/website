@@ -84,21 +84,25 @@ const PROJECTS: Project[] = [
                 src: "/projects/im-shop/home.webp",
                 alt: "Página principal de IM SHOP",
                 label: "Página principal",
+                aspectRatio: "1920 / 900"
             },
             {
                 src: "/projects/im-shop/catalog.webp",
                 alt: "Catálogo de productos de IM SHOP",
                 label: "Catálogo de productos",
+                aspectRatio: "1920 / 900"
             },
             {
                 src: "/projects/im-shop/checkout.webp",
                 alt: "Proceso de compra de IM SHOP",
                 label: "Proceso de compra",
+                aspectRatio: "1920 / 900"
             },
             {
                 src: "/projects/im-shop/dashboard.webp",
                 alt: "Panel administrativo de IM SHOP",
                 label: "Panel administrativo",
+                aspectRatio: "1920 / 900"
             },
         ],
     },
@@ -112,11 +116,11 @@ const PROJECTS: Project[] = [
         url: "https://killa.digital/",
         color: "#7C3AED",
         images: [
-            { src: "/projects/killa-digital/home.webp", alt: "Página corporativa de Killa Digital", label: "Página corporativa" },
-            { src: "/projects/killa-digital/dashboard.webp", alt: "Dashboard de Killa Digital Workspace", label: "Dashboard" },
-            { src: "/projects/killa-digital/pedidos.webp", alt: "Gestión de solicitudes", label: "Solicitudes" },
-            { src: "/projects/killa-digital/clientes.webp", alt: "Gestión de clientes", label: "Clientes" },
-            { src: "/projects/killa-digital/actividad.webp", alt: "Historial de actividad", label: "Actividad" },
+            { src: "/projects/killa-digital/home.webp", alt: "Página corporativa de Killa Digital", label: "Página corporativa", aspectRatio: "1920 / 900" },
+            { src: "/projects/killa-digital/dashboard.webp", alt: "Dashboard de Killa Digital Workspace", label: "Dashboard", aspectRatio: "1920 / 900" },
+            { src: "/projects/killa-digital/pedidos.webp", alt: "Gestión de solicitudes", label: "Solicitudes", aspectRatio: "1920 / 900" },
+            { src: "/projects/killa-digital/clientes.webp", alt: "Gestión de clientes", label: "Clientes", aspectRatio: "1920 / 900" },
+            { src: "/projects/killa-digital/actividad.webp", alt: "Historial de actividad", label: "Actividad", aspectRatio: "1920 / 900" },
         ],
     },
 ];
@@ -337,6 +341,7 @@ function ProjectScreenshot({
     onLoad?: (width: number, height: number) => void;
 }) {
     const [failed, setFailed] = useState(false);
+    const [loaded, setLoaded] = useState(false);
 
     if (failed) {
         return (
@@ -358,16 +363,15 @@ function ProjectScreenshot({
             alt={image.alt}
             fill
             sizes={sizes}
-            unoptimized={
-                process.env.NODE_ENV === "development"
-            }
+            unoptimized={process.env.NODE_ENV === "development"}
             onLoad={(event) => {
                 const { naturalWidth, naturalHeight } = event.currentTarget;
                 if (naturalWidth && naturalHeight) onLoad?.(naturalWidth, naturalHeight);
+                setLoaded(true);
             }}
             onError={() => setFailed(true)}
             draggable={false}
-            className={className}
+            className={`${className} transition-opacity duration-300 ${loaded ? "opacity-100" : "opacity-0"}`}
         />
     );
 }
