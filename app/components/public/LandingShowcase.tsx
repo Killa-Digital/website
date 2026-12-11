@@ -2,15 +2,15 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState, type CSSProperties } from "react";
+import {type CSSProperties, useState} from "react";
 
 import {
-    SLIDES,
-    SLIDE_IDS,
     SERVICES,
-    SYSTEM_FEATURES,
     type Shape,
+    SLIDE_IDS,
     type SlideMeta,
+    SLIDES,
+    SYSTEM_FEATURES,
     type VisualAsset,
 } from "@/app/components/public/slides/Slides.data";
 
