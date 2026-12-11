@@ -11,7 +11,7 @@ export default function PublicLayout({
     <div className="relative flex min-h-dvh w-full flex-col">
       <Navbar />
 
-      <main className="min-w-0 flex-1">{children}</main>
+      <div className="min-w-0 flex-1">{children}</div>
 
       <Footer />
 
