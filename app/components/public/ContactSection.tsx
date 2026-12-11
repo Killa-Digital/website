@@ -1,11 +1,11 @@
 'use client';
 
-import { Suspense } from 'react';
+import { type ReactNode, Suspense } from 'react';
 import {
+  type ServiceId,
   SERVICES,
   useContactForm,
   useContactProject,
-  type ServiceId,
 } from './hooks/useContactForm';
 import { ContactTurnstile } from '@/app/components/public/ContactTurnstile';
 
@@ -48,8 +48,7 @@ const CSS = `
     }
 
     .ct-enter {
-        animation: ct-enter .8s
-            cubic-bezier(0.22, 1, 0.36, 1) both;
+        animation: ct-enter .8s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
     .ct-morph {
@@ -69,28 +68,68 @@ const CSS = `
     }
 `;
 
-const inputClass = `
-    w-full rounded-xl
-    border border-slate-200
-    bg-slate-50
-    px-4 py-3.5
-    text-sm text-slate-900
-    placeholder:text-slate-400
-    outline-none
-    transition-all duration-200
-    hover:border-slate-300
-    focus:border-emerald-500
-    focus:bg-white
-    focus:ring-4
-    focus:ring-emerald-500/10
-    disabled:opacity-60
-`;
+const inputClass =
+  'w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm tracking-normal text-slate-900 placeholder:text-slate-400 outline-none transition-all duration-200 hover:border-slate-300 focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10 disabled:opacity-60 sm:text-base';
 
-const labelClass = `
-    mb-2 block
-    text-sm font-semibold
-    text-slate-700
-`;
+const labelClass =
+  'mb-2 block text-sm font-semibold tracking-normal text-slate-700';
+
+const ICON_PATHS: Record<IconName, ReactNode> = {
+  web: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <ellipse cx="12" cy="12" rx="4" ry="9" />
+      <path d="M3 12h18" />
+    </>
+  ),
+  sistema: (
+    <>
+      <rect x="3" y="3" width="7" height="7" rx="2" />
+      <rect x="14" y="3" width="7" height="7" rx="2" />
+      <rect x="3" y="14" width="7" height="7" rx="2" />
+      <rect x="14" y="14" width="7" height="7" rx="2" />
+    </>
+  ),
+  ecommerce: (
+    <>
+      <path d="M4 7h16l1 14H3L4 7Z" />
+      <path d="M9 9V6a3 3 0 0 1 6 0v3" />
+    </>
+  ),
+  biometricos: (
+    <>
+      <path d="M3 8V5a2 2 0 0 1 2-2h3" />
+      <path d="M16 3h3a2 2 0 0 1 2 2v3" />
+      <path d="M21 16v3a2 2 0 0 1-2 2h-3" />
+      <path d="M8 21H5a2 2 0 0 1-2-2v-3" />
+      <path d="M9 9h.01M15 9h.01" />
+      <path d="M12 10v3h-1M8 16q4 3 8 0" />
+    </>
+  ),
+  otro: (
+    <>
+      <path d="M12 3v18M3 12h18" />
+      <circle cx="12" cy="12" r="9" />
+    </>
+  ),
+  arrow: <path d="M7 17 17 7M7 7h10v10" />,
+  check: <path d="m5 12 4 4L19 6" />,
+  location: (
+    <>
+      <path d="M20 10c0 6-8 11-8 11s-8-5-8-11a8 8 0 1 1 16 0Z" />
+      <circle cx="12" cy="10" r="2.5" />
+    </>
+  ),
+  clock: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3 2" />
+    </>
+  ),
+  message: (
+    <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l2-4a8.5 8.5 0 1 1 15-4.5Z" />
+  ),
+};
 
 function Icon({
   name,
@@ -99,72 +138,6 @@ function Icon({
   name: IconName;
   className?: string;
 }) {
-  const paths: Record<IconName, React.ReactNode> = {
-    web: (
-      <>
-        <circle cx="12" cy="12" r="9" />
-        <ellipse cx="12" cy="12" rx="4" ry="9" />
-        <path d="M3 12h18" />
-      </>
-    ),
-
-    sistema: (
-      <>
-        <rect x="3" y="3" width="7" height="7" rx="2" />
-        <rect x="14" y="3" width="7" height="7" rx="2" />
-        <rect x="3" y="14" width="7" height="7" rx="2" />
-        <rect x="14" y="14" width="7" height="7" rx="2" />
-      </>
-    ),
-
-    ecommerce: (
-      <>
-        <path d="M4 7h16l1 14H3L4 7Z" />
-        <path d="M9 9V6a3 3 0 0 1 6 0v3" />
-      </>
-    ),
-
-    biometricos: (
-      <>
-        <path d="M3 8V5a2 2 0 0 1 2-2h3" />
-        <path d="M16 3h3a2 2 0 0 1 2 2v3" />
-        <path d="M21 16v3a2 2 0 0 1-2 2h-3" />
-        <path d="M8 21H5a2 2 0 0 1-2-2v-3" />
-        <path d="M9 9h.01M15 9h.01" />
-        <path d="M12 10v3h-1M8 16q4 3 8 0" />
-      </>
-    ),
-
-    otro: (
-      <>
-        <path d="M12 3v18M3 12h18" />
-        <circle cx="12" cy="12" r="9" />
-      </>
-    ),
-
-    arrow: <path d="M7 17 17 7M7 7h10v10" />,
-
-    check: <path d="m5 12 4 4L19 6" />,
-
-    location: (
-      <>
-        <path d="M20 10c0 6-8 11-8 11s-8-5-8-11a8 8 0 1 1 16 0Z" />
-        <circle cx="12" cy="10" r="2.5" />
-      </>
-    ),
-
-    clock: (
-      <>
-        <circle cx="12" cy="12" r="9" />
-        <path d="M12 7v5l3 2" />
-      </>
-    ),
-
-    message: (
-      <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l2-4a8.5 8.5 0 1 1 15-4.5Z" />
-    ),
-  };
-
   return (
     <svg
       aria-hidden="true"
@@ -176,7 +149,7 @@ function Icon({
       strokeLinejoin="round"
       className={className}
     >
-      {paths[name]}
+      {ICON_PATHS[name]}
     </svg>
   );
 }
@@ -199,16 +172,9 @@ function ContactBackground() {
         className="absolute inset-0 opacity-[0.04]"
         style={{
           backgroundImage: `
-                        linear-gradient(
-                            white 1px,
-                            transparent 1px
-                        ),
-                        linear-gradient(
-                            90deg,
-                            white 1px,
-                            transparent 1px
-                        )
-                    `,
+            linear-gradient(white 1px, transparent 1px),
+            linear-gradient(90deg, white 1px, transparent 1px)
+          `,
           backgroundSize: '64px 64px',
           maskImage: 'linear-gradient(to right, black, transparent)',
         }}
@@ -238,36 +204,34 @@ const STEPS = [
 
 function ContactIntro() {
   return (
-    <div className="ct-enter relative">
-      <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 backdrop-blur-md">
-        <span className="h-2 w-2 rounded-full bg-lime-300" />
+    <div className="ct-enter relative tracking-normal">
+      <span className="mb-3.5 inline-block rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-semibold uppercase backdrop-blur-md">
+        Hablemos de tu proyecto
+      </span>
 
-        <span className="text-[10px] font-semibold tracking-[0.2em] uppercase">
-          Hablemos de tu proyecto
-        </span>
-      </div>
-
-      <h1 className="max-w-2xl text-[clamp(2.8rem,5.1vw,5.5rem)] leading-[1.02] font-bold tracking-[-0.05em]">
+      <h1 className="max-w-2xl text-[clamp(2.1rem,4vw,4.15rem)] leading-[1.06] font-bold tracking-[-0.02em]">
         Las grandes ideas empiezan{' '}
         <span className="text-[#D9F99D]">con un hola.</span>
       </h1>
 
-      <p className="mt-6 max-w-lg text-base leading-relaxed text-white/85 lg:text-lg">
+      <p className="mt-4 max-w-lg text-base leading-relaxed text-white/85 lg:text-lg">
         Cuéntanos qué tienes en mente. Nosotros te ayudaremos a convertirlo en
         una solución digital que realmente aporte valor a tu negocio.
       </p>
 
-      <div className="mt-9 space-y-5">
+      <div className="mt-8 space-y-4">
         {STEPS.map((step, index) => (
-          <div key={step.title} className="flex items-start gap-4">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/10 text-xs font-semibold text-[#D9F99D]">
+          <div key={step.title} className="flex items-start gap-3.5">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/10 text-xs font-semibold text-[#D9F99D] tabular-nums">
               {String(index + 1).padStart(2, '0')}
             </span>
 
             <div>
-              <h2 className="font-semibold">{step.title}</h2>
+              <h2 className="text-base font-semibold lg:text-lg">
+                {step.title}
+              </h2>
 
-              <p className="mt-1 text-sm leading-relaxed text-white/70">
+              <p className="mt-1 text-sm leading-relaxed text-white/75">
                 {step.description}
               </p>
             </div>
@@ -275,25 +239,25 @@ function ContactIntro() {
         ))}
       </div>
 
-      <div className="mt-9 grid gap-3 sm:grid-cols-2">
+      <div className="mt-8 grid gap-3 sm:grid-cols-2">
         <div className="rounded-2xl border border-white/15 bg-white/[0.07] p-4 backdrop-blur-md">
-          <Icon name="location" className="mb-3 h-5 w-5 text-[#D9F99D]" />
+          <Icon name="location" className="mb-2.5 h-5 w-5 text-[#D9F99D]" />
 
           <p className="text-xs text-white/70">Estamos en</p>
 
-          <p className="mt-1 font-semibold">Lima, Perú</p>
+          <p className="mt-1 text-base font-semibold">Lima, Perú</p>
 
-          <p className="mt-1 text-xs text-white/65">Atención remota</p>
+          <p className="mt-0.5 text-xs text-white/65">Atención remota</p>
         </div>
 
         <div className="rounded-2xl border border-white/15 bg-white/[0.07] p-4 backdrop-blur-md">
-          <Icon name="clock" className="mb-3 h-5 w-5 text-[#D9F99D]" />
+          <Icon name="clock" className="mb-2.5 h-5 w-5 text-[#D9F99D]" />
 
           <p className="text-xs text-white/70">Tiempo de respuesta</p>
 
-          <p className="mt-1 font-semibold">Menos de 24 horas</p>
+          <p className="mt-1 text-base font-semibold">Menos de 24 horas</p>
 
-          <p className="mt-1 text-xs text-white/65">Días hábiles</p>
+          <p className="mt-0.5 text-xs text-white/65">Días hábiles</p>
         </div>
       </div>
     </div>
@@ -304,9 +268,9 @@ function SuccessMessage({ onReset }: { onReset: () => void }) {
   return (
     <div
       role="status"
-      className="ct-enter flex min-h-[500px] flex-col items-center justify-center px-3 py-10 text-center"
+      className="ct-enter flex min-h-[480px] flex-col items-center justify-center px-3 py-10 text-center tracking-normal"
     >
-      <div className="relative mb-8 flex h-28 w-28 items-center justify-center">
+      <div className="relative mb-7 flex h-24 w-24 items-center justify-center">
         <div
           aria-hidden="true"
           className="absolute inset-0 rounded-full bg-emerald-100"
@@ -314,23 +278,23 @@ function SuccessMessage({ onReset }: { onReset: () => void }) {
 
         <div
           aria-hidden="true"
-          className="absolute inset-3 rounded-full border border-emerald-200"
+          className="absolute inset-2.5 rounded-full border border-emerald-200"
         />
 
-        <div className="ct-float relative flex h-16 w-16 items-center justify-center rounded-full bg-emerald-600 text-white shadow-lg shadow-emerald-600/20">
-          <Icon name="check" className="h-8 w-8" />
+        <div className="ct-float relative flex h-14 w-14 items-center justify-center rounded-full bg-emerald-600 text-white shadow-lg shadow-emerald-600/20">
+          <Icon name="check" className="h-7 w-7" />
         </div>
       </div>
 
-      <span className="rounded-full bg-emerald-50 px-4 py-2 text-xs font-semibold text-emerald-700">
+      <span className="rounded-full bg-emerald-50 px-4 py-1.5 text-xs font-semibold text-emerald-700">
         Solicitud enviada correctamente
       </span>
 
-      <h2 className="mt-5 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+      <h2 className="mt-4 text-2xl font-bold tracking-[-0.02em] text-slate-900 sm:text-3xl">
         ¡Gracias por escribirnos!
       </h2>
 
-      <p className="mt-4 max-w-sm text-sm leading-relaxed text-slate-500 sm:text-base">
+      <p className="mt-3 max-w-sm text-sm leading-relaxed text-slate-500 sm:text-base">
         Hemos recibido tu solicitud. Nuestro equipo revisará tu idea y se pondrá
         en contacto contigo para dar el siguiente paso.
       </p>
@@ -338,7 +302,7 @@ function SuccessMessage({ onReset }: { onReset: () => void }) {
       <button
         type="button"
         onClick={onReset}
-        className="mt-8 inline-flex cursor-pointer items-center gap-3 rounded-full bg-emerald-700 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-700"
+        className="mt-7 inline-flex cursor-pointer items-center gap-2.5 rounded-full bg-emerald-700 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-700 sm:text-base"
       >
         Enviar otra solicitud
         <Icon name="arrow" className="h-4 w-4" />
@@ -367,23 +331,23 @@ function ContactForm({
 
   return (
     <div
-      className="ct-enter relative rounded-[28px] bg-white p-5 text-slate-900 shadow-[0_25px_80px_rgba(0,0,0,0.15)] sm:rounded-[36px] sm:p-8 xl:p-10"
+      className="ct-enter relative rounded-[28px] bg-white p-5 tracking-normal text-slate-900 shadow-[0_25px_80px_rgba(0,0,0,0.15)] sm:rounded-[36px] sm:p-8 xl:p-10"
       style={{ animationDelay: '0.12s' }}
     >
       {status === 'success' ? (
         <SuccessMessage onReset={reset} />
       ) : (
-        <form onSubmit={handleSubmit} className="space-y-6" aria-busy={loading}>
+        <form onSubmit={handleSubmit} className="space-y-5" aria-busy={loading}>
           <div>
-            <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700">
+            <div className="mb-3.5 flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700">
               <Icon name="message" className="h-6 w-6" />
             </div>
 
-            <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
+            <h2 className="text-2xl font-bold tracking-[-0.02em] sm:text-3xl">
               Cuéntanos tu proyecto.
             </h2>
 
-            <p className="mt-2 text-sm leading-relaxed text-slate-500">
+            <p className="mt-2 text-sm leading-relaxed text-slate-500 sm:text-base">
               Completa estos datos y demos el primer paso juntos.
             </p>
           </div>
@@ -394,20 +358,20 @@ function ContactForm({
               <span className="ml-1 text-emerald-600">*</span>
             </legend>
 
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
               {SERVICES.map((service) => {
                 const active = selected === service.id;
 
                 return (
                   <label
                     key={service.id}
-                    className={`relative flex cursor-pointer items-center gap-3 rounded-xl border p-3 transition-all duration-200 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-emerald-500 ${
+                    className={`relative flex cursor-pointer items-center gap-3 rounded-xl border p-3.5 transition-all duration-200 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-emerald-500 ${
                       service.id === 'otro' ? 'sm:col-span-2' : ''
                     } ${
                       active
                         ? 'border-emerald-500 bg-emerald-50/70'
                         : 'border-slate-200 bg-white hover:bg-slate-50'
-                    } ${loading ? 'cursor-not-allowed opacity-60' : ''} `}
+                    } ${loading ? 'cursor-not-allowed opacity-60' : ''}`}
                   >
                     <input
                       type="radio"
@@ -430,11 +394,11 @@ function ContactForm({
                     </span>
 
                     <span className="min-w-0 flex-1">
-                      <span className="block text-xs leading-snug font-semibold text-slate-800 sm:text-sm">
+                      <span className="block text-sm leading-snug font-semibold text-slate-800">
                         {service.title}
                       </span>
 
-                      <span className="mt-0.5 block text-[11px] leading-snug text-slate-500">
+                      <span className="mt-0.5 block text-xs leading-snug text-slate-500">
                         {service.description}
                       </span>
                     </span>
@@ -445,7 +409,7 @@ function ContactForm({
                         active
                           ? 'border-emerald-600 bg-emerald-600 text-white'
                           : 'border-slate-300'
-                      } `}
+                      }`}
                     >
                       {active && <Icon name="check" className="h-3 w-3" />}
                     </span>
@@ -457,10 +421,10 @@ function ContactForm({
 
           <div className="h-px bg-slate-100" />
 
-          <fieldset disabled={loading} className="space-y-5">
+          <fieldset disabled={loading} className="space-y-4">
             <legend className="sr-only">Tus datos de contacto</legend>
 
-            <div className="grid gap-5 sm:grid-cols-2">
+            <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <label htmlFor="cliente" className={labelClass}>
                   Nombre o empresa *
@@ -505,6 +469,7 @@ function ContactForm({
                 id="telefono"
                 name="telefono"
                 type="tel"
+                inputMode="tel"
                 autoComplete="tel"
                 required
                 maxLength={30}
@@ -525,7 +490,7 @@ function ContactForm({
                 required
                 maxLength={3000}
                 placeholder="¿Qué tienes en mente? Cuéntanos sobre tu negocio y lo que te gustaría conseguir..."
-                className={` ${inputClass} min-h-[110px] resize-y`}
+                className={`${inputClass} min-h-[110px] resize-y`}
               />
             </div>
           </fieldset>
@@ -549,7 +514,7 @@ function ContactForm({
             <button
               type="submit"
               disabled={loading || !turnstileToken}
-              className="group flex w-full cursor-pointer items-center justify-between gap-3 rounded-full bg-emerald-700 py-3 pr-3 pl-6 text-sm font-semibold text-white transition-all duration-300 hover:bg-emerald-800 hover:shadow-lg hover:shadow-emerald-700/15 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-700 disabled:cursor-not-allowed disabled:opacity-70"
+              className="group flex w-full cursor-pointer items-center justify-between gap-3 rounded-full bg-emerald-700 py-3 pr-3 pl-6 text-sm font-bold text-white transition-all duration-300 hover:bg-emerald-800 hover:shadow-lg hover:shadow-emerald-700/15 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-700 disabled:cursor-not-allowed disabled:opacity-70 sm:text-base"
             >
               <span className="flex-1 text-center">
                 {loading ? 'Enviando solicitud...' : 'Enviar mi solicitud'}
@@ -590,7 +555,7 @@ function FormSkeleton() {
   return (
     <div
       role="status"
-      className="min-h-[600px] rounded-[32px] bg-white p-8 text-slate-500"
+      className="min-h-[600px] rounded-[28px] bg-white p-6 text-slate-500 sm:rounded-[36px] sm:p-8"
     >
       <span className="sr-only">Cargando formulario de contacto</span>
 
@@ -602,7 +567,7 @@ function FormSkeleton() {
 
         <div className="h-7 w-2/3 rounded-lg bg-slate-100" />
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
           {Array.from({ length: 4 }).map((_, i) => (
             <div key={i} className="h-16 rounded-xl bg-slate-100" />
           ))}
@@ -624,8 +589,8 @@ export function ContactSection() {
 
       <ContactBackground />
 
-      <div className="relative z-10 mx-auto flex min-h-dvh max-w-[1600px] flex-col justify-center px-5 pt-28 pb-28 sm:px-8 lg:px-14 lg:py-28 xl:px-20 xl:py-32 2xl:px-24">
-        <div className="grid items-center gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-12 xl:gap-20">
+      <div className="relative z-10 mx-auto flex min-h-dvh max-w-360 flex-col justify-center px-5 pt-28 pb-28 sm:px-8 lg:px-14 lg:pt-28 lg:pb-24">
+        <div className="grid items-center gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-12 xl:gap-16">
           <ContactIntro />
 
           <Suspense fallback={<FormSkeleton />}>
