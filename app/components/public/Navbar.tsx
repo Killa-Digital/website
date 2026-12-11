@@ -1,9 +1,9 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import Image from 'next/image';
 
 const LINKS = [
   { href: '/', label: 'Inicio' },
@@ -31,7 +31,6 @@ function ArrowIcon({ className = '' }: { className?: string }) {
 
 export function Navbar() {
   const pathname = usePathname();
-
   const [open, setOpen] = useState(false);
 
   const headerRef = useRef<HTMLElement>(null);
@@ -91,10 +90,10 @@ export function Navbar() {
   return (
     <header
       ref={headerRef}
-      className="pointer-events-none fixed inset-x-0 top-0 z-50 px-4 pt-3 sm:px-6 lg:px-10 lg:pt-4 xl:px-16"
+      className="pointer-events-none fixed inset-x-0 top-0 z-50 px-4 pt-3 tracking-normal sm:px-6 lg:px-14 lg:pt-4"
     >
-      <div className="pointer-events-auto relative mx-auto max-w-[1600px]">
-        <div className="relative flex h-16 items-center justify-between gap-4 rounded-full border border-white/20 bg-slate-950/20 px-4 shadow-[0_8px_32px_rgba(0,0,0,0.08)] backdrop-blur-xl sm:px-6 lg:h-[68px] lg:px-6">
+      <div className="pointer-events-auto relative mx-auto max-w-360">
+        <div className="relative flex h-16 items-center justify-between gap-4 rounded-full border border-white/20 bg-slate-950/35 px-4 shadow-[0_8px_32px_rgba(0,0,0,0.14)] backdrop-blur-xl sm:px-6 lg:h-[68px]">
           <Link
             href="/"
             aria-label="Killa Digital, inicio"
@@ -118,7 +117,7 @@ export function Navbar() {
 
           <nav
             aria-label="Navegación principal"
-            className="absolute left-1/2 hidden -translate-x-1/2 rounded-full border border-white/10 bg-white/[0.07] p-1 lg:block"
+            className="absolute left-1/2 hidden -translate-x-1/2 rounded-full border border-white/15 bg-white/10 p-1 lg:block"
           >
             <div className="relative grid grid-cols-4 items-center">
               {activeIndex >= 0 && (
@@ -140,11 +139,11 @@ export function Navbar() {
                     key={link.href}
                     href={link.href}
                     aria-current={active ? 'page' : undefined}
-                    className={`relative z-10 flex items-center justify-center rounded-full px-4 py-2.5 text-[13px] font-medium whitespace-nowrap transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white xl:px-6 ${
+                    className={`relative z-10 flex items-center justify-center rounded-full px-5 py-2 text-sm font-semibold whitespace-nowrap transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white xl:px-6 ${
                       active
                         ? 'text-slate-950'
-                        : 'text-white/80 hover:text-white'
-                    } `}
+                        : 'text-white/85 hover:text-white'
+                    }`}
                   >
                     {link.label}
                   </Link>
@@ -155,7 +154,7 @@ export function Navbar() {
 
           <Link
             href="/contacto"
-            className="group hidden shrink-0 items-center gap-3 rounded-full bg-white py-2 pr-2 pl-5 text-xs font-bold text-slate-950 transition-all duration-300 hover:bg-white/90 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white lg:inline-flex"
+            className="group hidden shrink-0 items-center gap-2.5 rounded-full bg-white py-2 pr-2 pl-5 text-sm font-bold text-slate-950 transition-all duration-300 hover:bg-white/95 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white lg:inline-flex"
           >
             Iniciar proyecto
             <span className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-950 text-white transition-transform duration-300 group-hover:rotate-12">
@@ -170,9 +169,9 @@ export function Navbar() {
             aria-expanded={open}
             aria-controls="menu-movil"
             aria-label={open ? 'Cerrar menú' : 'Abrir menú'}
-            className="flex h-11 cursor-pointer items-center gap-3 rounded-full border border-white/20 bg-white/10 px-4 text-white transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-white lg:hidden"
+            className="flex h-11 cursor-pointer items-center gap-2.5 rounded-full border border-white/20 bg-white/10 px-4 text-white transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-white lg:hidden"
           >
-            <span className="text-xs font-semibold">
+            <span className="text-xs font-semibold sm:text-sm">
               {open ? 'Cerrar' : 'Menú'}
             </span>
 
@@ -180,13 +179,13 @@ export function Navbar() {
               <span
                 className={`absolute top-[6px] left-0 h-[1.5px] w-full rounded-full bg-white transition-transform duration-300 ${
                   open ? 'translate-y-[3.5px] rotate-45' : ''
-                } `}
+                }`}
               />
 
               <span
                 className={`absolute top-[13px] right-0 h-[1.5px] rounded-full bg-white transition-all duration-300 ${
                   open ? 'w-full -translate-y-[3.5px] -rotate-45' : 'w-[70%]'
-                } `}
+                }`}
               />
             </span>
           </button>
@@ -196,15 +195,15 @@ export function Navbar() {
           id="menu-movil"
           inert={!open}
           aria-hidden={!open}
-          className={`absolute inset-x-0 top-full mt-3 origin-top overflow-hidden rounded-[28px] border border-white/20 bg-slate-950/90 p-3 text-white shadow-2xl backdrop-blur-2xl transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none lg:hidden ${
+          className={`absolute inset-x-0 top-full mt-2.5 origin-top overflow-hidden rounded-[28px] border border-white/20 bg-slate-950/95 p-3.5 text-white shadow-2xl backdrop-blur-2xl transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none lg:hidden ${
             open
               ? 'visible translate-y-0 scale-100 opacity-100'
               : 'pointer-events-none invisible -translate-y-3 scale-[0.97] opacity-0'
-          } `}
+          }`}
         >
           <nav aria-label="Navegación móvil">
-            <p className="px-4 pt-2 pb-3 text-[10px] font-medium tracking-[0.2em] text-white/50 uppercase">
-              Explora Killa Digital
+            <p className="px-3.5 pt-1.5 pb-2.5 text-xs font-semibold text-white/55">
+              Navegación
             </p>
 
             <ul className="space-y-1">
@@ -217,27 +216,27 @@ export function Navbar() {
                       href={link.href}
                       onClick={() => setOpen(false)}
                       aria-current={active ? 'page' : undefined}
-                      className={`group flex items-center justify-between gap-4 rounded-2xl px-4 py-4 transition-all duration-300 focus-visible:outline-2 focus-visible:outline-white ${
+                      className={`group flex items-center justify-between gap-4 rounded-2xl px-4 py-3.5 transition-all duration-300 focus-visible:outline-2 focus-visible:outline-white ${
                         active
                           ? 'bg-white text-slate-950'
-                          : 'text-white/80 hover:bg-white/10 hover:text-white'
-                      } `}
+                          : 'text-white/85 hover:bg-white/10 hover:text-white'
+                      }`}
                     >
-                      <span className="flex items-center gap-4">
+                      <span className="flex items-center gap-3.5">
                         <span
-                          className={`text-[11px] font-medium tabular-nums ${
-                            active ? 'text-slate-400' : 'text-white/35'
-                          } `}
+                          className={`text-xs font-medium tabular-nums ${
+                            active ? 'text-slate-500' : 'text-white/45'
+                          }`}
                         >
                           {String(index + 1).padStart(2, '0')}
                         </span>
 
-                        <span className="text-lg font-semibold tracking-tight">
+                        <span className="text-base font-semibold sm:text-lg">
                           {link.label}
                         </span>
                       </span>
 
-                      <ArrowIcon className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                      <ArrowIcon className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                     </Link>
                   </li>
                 );
@@ -249,7 +248,7 @@ export function Navbar() {
             <Link
               href="/contacto"
               onClick={() => setOpen(false)}
-              className="flex items-center justify-between gap-3 rounded-2xl bg-white px-5 py-3 font-semibold text-slate-950 transition-colors hover:bg-white/90 focus-visible:outline-2 focus-visible:outline-white"
+              className="flex items-center justify-between gap-3 rounded-2xl bg-white py-2.5 pr-2.5 pl-5 text-sm font-bold text-slate-950 transition-colors hover:bg-white/95 focus-visible:outline-2 focus-visible:outline-white sm:text-base"
             >
               Iniciar mi proyecto
               <span className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-950 text-white">
@@ -257,10 +256,6 @@ export function Navbar() {
               </span>
             </Link>
           </div>
-
-          <p className="py-3 text-center text-xs text-white/40">
-            Diseño. Código. Impacto.
-          </p>
         </div>
       </div>
     </header>
