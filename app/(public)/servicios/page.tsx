@@ -1,5 +1,5 @@
-import { ServicesCatalog } from "../../components/public/ServicesCatalog";
+import { ServicesCatalog } from '../../components/public/ServicesCatalog';
 
 export default function ServiciosPage() {
-    return <ServicesCatalog />;
+  return <ServicesCatalog />;
 }

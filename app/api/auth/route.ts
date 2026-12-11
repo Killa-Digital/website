@@ -1,5 +1,8 @@
-import {NextResponse} from 'next/server';
+import { NextResponse } from 'next/server';
 
 export async function GET() {
-    return NextResponse.json({ message: 'Pendiente de implementación' }, { status: 501 });
+  return NextResponse.json(
+    { message: 'Pendiente de implementación' },
+    { status: 501 }
+  );
 }

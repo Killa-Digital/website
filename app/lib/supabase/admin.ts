@@ -1,18 +1,18 @@
-import "server-only";
+import 'server-only';
 
-import { createClient } from "@supabase/supabase-js";
-import type { Database } from "@/app/types/database.types";
+import { createClient } from '@supabase/supabase-js';
+import type { Database } from '@/app/types/database.types';
 
 export function createAdminClient() {
-    return createClient<Database>(
-        process.env.NEXT_PUBLIC_SUPABASE_URL!,
-        process.env.SUPABASE_SECRET_KEY!,
-        {
-            auth: {
-                autoRefreshToken: false,
-                persistSession: false,
-                detectSessionInUrl: false,
-            },
-        }
-    );
+  return createClient<Database>(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.SUPABASE_SECRET_KEY!,
+    {
+      auth: {
+        autoRefreshToken: false,
+        persistSession: false,
+        detectSessionInUrl: false,
+      },
+    }
+  );
 }

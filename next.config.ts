@@ -1,5 +1,5 @@
-import type { NextConfig } from "next";
-import { securityHeaders } from "./app/lib/security/headers";
+import type { NextConfig } from 'next';
+import { securityHeaders } from './app/lib/security/headers';
 
 const nextConfig: NextConfig = {
   cacheComponents: false,
@@ -8,7 +8,7 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
-        source: "/:path*",
+        source: '/:path*',
         headers: securityHeaders,
       },
     ];
