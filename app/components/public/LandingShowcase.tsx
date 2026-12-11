@@ -312,7 +312,7 @@ function AmbientDetails() {
 
 // Tailwind widths in Slides.data are percentages of the artwork container.
 function getAssetSizes(asset: VisualAsset, compact: boolean) {
-  const match = asset.className.match(/(?:^|\s)w-\[(\d+(?:\.\d+)?)%\]/);
+  const match = asset.className.match(/(?:^|\s)w-\[(\d+(?:\.\d+)?)%]/);
   const fraction = match ? Number(match[1]) / 100 : 1;
   const mobileMax = compact ? 250 : 390;
   const mobileVw = compact ? 75 : 90;

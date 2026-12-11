@@ -1,14 +1,13 @@
 'use client';
 
-import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
+import { type FormEvent, useEffect, useId, useRef, useState } from 'react';
 import {
-  ESTADO_CLIENTE_CONFIG,
   type Cliente,
   type ClienteInput,
+  ESTADO_CLIENTE_CONFIG,
   type EstadoCliente,
   type TipoDocumento,
 } from './clientes.types';
-import { formatMoney } from './useClientes';
 
 interface Props {
   clienteToEdit: Cliente | null;

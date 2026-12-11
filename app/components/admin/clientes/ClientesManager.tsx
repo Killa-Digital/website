@@ -1,7 +1,7 @@
 'use client';
 
-import { ESTADO_CLIENTE_CONFIG, type Cliente } from './clientes.types';
-import { useClientes, FILTROS, formatMoney } from './useClientes';
+import { type Cliente, ESTADO_CLIENTE_CONFIG } from './clientes.types';
+import { FILTROS, useClientes } from './useClientes';
 import { ClienteFormDrawer } from './ClienteFormDrawer';
 
 const panel = 'rounded-[20px] border border-[#E7E5ED] bg-white';
