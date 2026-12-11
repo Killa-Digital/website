@@ -136,6 +136,56 @@ export const PROJECTS: Project[] = [
       },
     ],
   },
+  {
+    id: 'icipro-peru',
+    title: 'ICIPRO Perú',
+    category: 'sistemas',
+    status: 'production',
+    description:
+      'Portal web institucional y aula virtual diseñados para presentar programas de capacitación, facilitar la inscripción de estudiantes y centralizar el acceso a cursos, materiales y gestión académica desde un solo lugar.',
+    features: [
+      'Portal web institucional',
+      'Catálogo de cursos y programas',
+      'Aula virtual para estudiantes',
+      'Gestión de usuarios y matrículas',
+      'Panel administrativo académico',
+      'Diseño adaptable y rápido',
+    ],
+    url: 'https://iciproperu.com/',
+    color: '#2563EB',
+    images: [
+      {
+        src: '/projects/icipro-peru/home.png',
+        alt: 'Página principal de ICIPRO Perú',
+        label: 'Página principal',
+        aspectRatio: '1920 / 900',
+      },
+      {
+        src: '/projects/icipro-peru/cursos.png',
+        alt: 'Catálogo de cursos y programas de ICIPRO Perú',
+        label: 'Cursos y programas',
+        aspectRatio: '1920 / 900',
+      },
+      {
+        src: '/projects/icipro-peru/nosotros.png',
+        alt: 'Sección institucional Nosotros de ICIPRO Perú',
+        label: 'Nosotros',
+        aspectRatio: '1920 / 900',
+      },
+      {
+        src: '/projects/icipro-peru/contacto.png',
+        alt: 'Sección de contacto e informes de ICIPRO Perú',
+        label: 'Contacto e informes',
+        aspectRatio: '1920 / 900',
+      },
+      {
+        src: '/projects/icipro-peru/dashboard.png',
+        alt: 'Panel de gestión académica de ICIPRO Perú',
+        label: 'Panel académico',
+        aspectRatio: '1920 / 900',
+      },
+    ],
+  },
 ];
 
 export const PROJECT_INDEX = new Map(
