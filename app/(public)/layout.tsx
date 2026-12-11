@@ -1,6 +1,7 @@
 import { Navbar } from '../components/public/Navbar';
 import { Footer } from '../components/public/Footer';
 import { WhatsAppButton } from '../components/ui/WhatsAppButton';
+import { ChristmasDecorations } from '../components/ui/ChristmasDecorations';
 
 export default function PublicLayout({
   children,
@@ -16,6 +17,8 @@ export default function PublicLayout({
       <Footer />
 
       <WhatsAppButton />
+
+      <ChristmasDecorations />
     </div>
   );
 }
