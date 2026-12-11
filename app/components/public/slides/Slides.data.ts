@@ -57,7 +57,7 @@ export const SLIDES: readonly SlideMeta[] = [
   {
     id: 'hero',
     shortTitle: 'Inicio',
-    tag: 'Estudio digital · Lima, Perú',
+    tag: 'Estudio digital - Lima, Perú',
 
     title: 'Tu negocio.',
     accent: 'Sin límites digitales.',
