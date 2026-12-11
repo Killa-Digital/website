@@ -1,12 +1,21 @@
 @import 'tailwindcss';
 
-body {
-  font-family: var(--font-jakarta), sans-serif;
+@theme inline {
+  /*noinspection CssUnresolvedCustomProperty*/
+  --font-sans: var(--font-jakarta), sans-serif;
+  /*noinspection CssUnresolvedCustomProperty*/
+  --font-heading: var(--font-space), sans-serif;
 }
 
-h1,
-h2,
-h3,
-h4 {
-  font-family: var(--font-space), sans-serif;
+@layer base {
+  body {
+    font-family: var(--font-sans), serif;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-heading), serif;
+  }
 }

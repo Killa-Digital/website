@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import './globals.css';
 
-import { Space_Grotesk, Plus_Jakarta_Sans } from 'next/font/google';
+import { Plus_Jakarta_Sans, Space_Grotesk } from 'next/font/google';
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ['latin'],
@@ -27,12 +27,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="es">
-      <body
-        className={` ${spaceGrotesk.variable} ${plusJakarta.variable} min-h-dvh antialiased`}
-      >
-        {children}
-      </body>
+    <html
+      lang="es"
+      className={`${spaceGrotesk.variable} ${plusJakarta.variable}`}
+    >
+      <body className="min-h-dvh antialiased">{children}</body>
     </html>
   );
 }
